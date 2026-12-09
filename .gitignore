@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Firebase service account keys (keep them outside the repository)
+*firebase-adminsdk*.json
+service-account*.json
+
+# Firebase emulator logs
+*-debug.log
+
+# Local copy of the public data for the emulator (scripts/copiar-a-emulador.mjs)
+/.emulador/
+.env*

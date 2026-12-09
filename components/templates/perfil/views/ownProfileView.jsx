@@ -9,11 +9,11 @@ import Modal from '@/components/_base/ui/modal';
 import AdminSpeedDial from '@/components/_base/ui/adminSpeedDial';
 import { useStorage } from '@/hooks/useStorage';
 import styles from '../perfil.module.scss';
-import { auth } from '@/lib/firebase';
-import { signOut } from 'firebase/auth';
+import { useAuth } from '@/context/AuthContext';
 
 export default function OwnProfileView({ profile, logbook, posts, onUpdateProfile, onDeletePost }) {
   const router = useRouter();
+  const { logout } = useAuth();
   const [activeTab, setActiveTab] = useState('actividad');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
@@ -66,7 +66,7 @@ export default function OwnProfileView({ profile, logbook, posts, onUpdateProfil
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      await logout();
       router.push('/');
     } catch (error) {}
   };

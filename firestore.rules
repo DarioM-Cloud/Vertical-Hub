@@ -1,56 +1,217 @@
 rules_version = '2';
 
+// Rules for the data model in docs/design.md §4 and §5.3. Field names and limits match lib/schemas.
+// Deny by default: there is no catch-all rule, so a collection not listed here cannot be read or written.
+// The server uses the Admin SDK, which these rules do not apply to: it writes resets, occupancy,
+// roles and the audit log, and reads occupancy for the gym pages.
 service cloud.firestore {
   match /databases/{database}/documents {
-    
+
+    // ---------- Who is asking ----------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function me() {
+      return request.auth.uid;
+    }
+
+    // Roles are custom claims set only by the server (§5.2): the client cannot forge them,
+    // and reading them costs no document read.
+    function isSuperadmin() {
+      return signedIn() && request.auth.token.get('rol', '') == 'superadmin';
+    }
+
+    function isStaffOf(rocodromoId) {
+      return signedIn()
+        && request.auth.token.get('rol', '') == 'staff'
+        && request.auth.token.get('rocodromoId', '') == rocodromoId;
+    }
+
+    function canManageGym(rocodromoId) {
+      return isSuperadmin() || isStaffOf(rocodromoId);
+    }
+
+    // ---------- Field checks ----------
+
+    function data() {
+      return request.resource.data;
+    }
+
+    function onlyKeys(allowed) {
+      return data().keys().hasOnly(allowed);
+    }
+
+    function changesOnly(allowed) {
+      return data().diff(resource.data).affectedKeys().hasOnly(allowed);
+    }
+
+    function text(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+
+    // Optional fields may be missing, null or a string up to `max`.
+    function optionalText(map, field, max) {
+      return !(field in map) || map[field] == null || (map[field] is string && map[field].size() <= max);
+    }
+
+    // Optional event details of a notice (lib/schemas `aviso`).
+    function optionalIn(map, field, values) {
+      return !(field in map) || map[field] == null || map[field] in values;
+    }
+
+    function optionalHour(map, field) {
+      return !(field in map) || map[field] == null
+        || (map[field] is string && map[field].matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'));
+    }
+
+    function validEventDetails(d) {
+      return optionalIn(d, 'categoria', ['competicion', 'curso', 'quedada', 'apertura', 'otro'])
+        && optionalIn(d, 'nivel', ['todos', 'iniciacion', 'intermedio', 'avanzado'])
+        && optionalHour(d, 'horaInicio')
+        && optionalHour(d, 'horaFin')
+        && (!('precio' in d) || d.precio == null || (d.precio is number && d.precio >= 0 && d.precio <= 500))
+        && (!('plazas' in d) || d.plazas == null || (d.plazas is int && d.plazas >= 1 && d.plazas <= 1000))
+        && optionalText(d, 'inscripcion', 200);
+    }
+
+    function isNow(value) {
+      return value == request.time;
+    }
+
+    function published() {
+      return resource.data.estado == 'publicado';
+    }
+
+    function validEstado(d) {
+      return d.estado in ['borrador', 'publicado'];
+    }
+
+    // ---------- Profiles and logbooks: private to their owner ----------
+
+    function validProfile(d) {
+      return text(d.nombre, 60)
+        && optionalText(d, 'bio', 280)
+        && optionalText(d, 'fotoPerfil', 500)
+        && optionalText(d, 'gradoMax', 10)
+        && optionalText(d, 'nivelEscalada', 80)
+        && optionalText(d, 'modalidadFavorita', 80)
+        && optionalText(d, 'rocodromoHabitual', 80)
+        && optionalText(d, 'ubicacion', 80)
+        && (!('esPrivado' in d) || d.esPrivado is bool);
+    }
+
     match /usuarios/{userId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == userId;
-      allow write: if request.auth != null && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'superadmin';
+      allow read: if (signedIn() && me() == userId) || isSuperadmin();
+      // `rol`, `adminRocoId` and `bloqueado` are written only by the server.
+      allow create: if signedIn() && me() == userId
+        && onlyKeys(['nombre', 'bio', 'fotoPerfil', 'gradoMax', 'nivelEscalada', 'modalidadFavorita',
+                     'rocodromoHabitual', 'ubicacion', 'esPrivado', 'creadoEn'])
+        && validProfile(data())
+        && isNow(data().creadoEn);
+      allow update: if signedIn() && me() == userId
+        && changesOnly(['nombre', 'bio', 'fotoPerfil', 'gradoMax', 'nivelEscalada', 'modalidadFavorita',
+                        'rocodromoHabitual', 'ubicacion', 'esPrivado'])
+        && validProfile(data());
+      // Account deletion is a server action (design §8), so it also removes Auth and files.
+      allow delete: if false;
+
+      match /ascensiones/{ascensionId} {
+        allow read, delete: if signedIn() && me() == userId;
+        allow create, update: if signedIn() && me() == userId
+          && onlyKeys(['rocodromoId', 'viaId', 'viaNombre', 'grado', 'modalidad', 'estilo', 'intentos', 'fecha'])
+          && (data().rocodromoId == null || text(data().rocodromoId, 80))
+          && (data().viaId == null || text(data().viaId, 128))
+          && text(data().viaNombre, 80)
+          && text(data().grado, 10)
+          && (data().modalidad == null || data().modalidad in ['deportiva', 'boulder'])
+          && (data().estilo == null || data().estilo in ['a_vista', 'flash', 'encadenada', 'pegues'])
+          && (data().intentos == null || (data().intentos is int && data().intentos >= 1 && data().intentos <= 999))
+          && data().fecha is timestamp;
+      }
     }
 
-    match /rocodromos/{rocoId} {
-      allow read: if true;
-      allow write: if request.auth != null && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'superadmin';
-      allow update: if request.auth != null && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.adminRocoId == rocoId;
+    // ---------- Gyms ----------
+    // The gym document itself is written only by the server (CMS and migration), because a
+    // directory gym must never get invented fields (lib/schemas `rocodromo`).
+
+    match /rocodromos/{rocodromoId} {
+      allow read: if published() || canManageGym(rocodromoId);
+      allow write: if false;
+
+      // Until phase 6 moves CMS writes to server actions, staff write their own gym's
+      // sectors, routes and announcements from the browser. Visitors see published items only.
+      match /sectores/{sectorId} {
+        allow read: if published() || canManageGym(rocodromoId);
+        allow delete: if canManageGym(rocodromoId);
+        allow create, update: if canManageGym(rocodromoId)
+          && onlyKeys(['nombre', 'zona', 'modalidad', 'gradoPredominante', 'diasRenovacion', 'situacion',
+                       'ultimaRenovacion', 'orden', 'estado'])
+          && text(data().nombre, 80)
+          && optionalText(data(), 'zona', 80)
+          && data().modalidad in ['boulder', 'deportiva']
+          && optionalText(data(), 'gradoPredominante', 10)
+          && (data().diasRenovacion == null
+            || (data().diasRenovacion is int && data().diasRenovacion >= 1 && data().diasRenovacion <= 3650))
+          && data().situacion in ['abierto', 'equipando']
+          && (data().ultimaRenovacion == null || data().ultimaRenovacion is timestamp)
+          && data().orden is int && data().orden >= 0
+          && validEstado(data());
+      }
+
+      match /vias/{viaId} {
+        allow read: if published() || canManageGym(rocodromoId);
+        allow delete: if canManageGym(rocodromoId);
+        allow create, update: if canManageGym(rocodromoId)
+          && onlyKeys(['nombre', 'grado', 'modalidad', 'colorNombre', 'colorHex', 'sectorId', 'fechaApertura', 'estado'])
+          && text(data().nombre, 80)
+          && text(data().grado, 10)
+          && data().modalidad in ['boulder', 'deportiva']
+          && optionalText(data(), 'colorNombre', 80)
+          && (data().colorHex == null || (data().colorHex is string && data().colorHex.matches('^#[0-9a-fA-F]{6}$')))
+          && text(data().sectorId, 128)
+          && data().fechaApertura is timestamp
+          && validEstado(data());
+      }
+
+      match /avisos/{avisoId} {
+        allow read: if published() || canManageGym(rocodromoId);
+        allow delete: if canManageGym(rocodromoId);
+        allow create, update: if canManageGym(rocodromoId)
+          && onlyKeys(['titulo', 'mensaje', 'tipo', 'fechaEvento', 'publicarDesde', 'caducaEn', 'estado',
+                       'categoria', 'horaInicio', 'horaFin', 'nivel', 'precio', 'plazas', 'inscripcion'])
+          && text(data().titulo, 120)
+          && text(data().mensaje, 1000)
+          && data().tipo in ['informativo', 'evento', 'alerta']
+          && (data().fechaEvento == null || data().fechaEvento is timestamp)
+          && data().publicarDesde is timestamp
+          && (data().caducaEn == null || data().caducaEn is timestamp)
+          && validEstado(data())
+          && validEventDetails(data());
+      }
+
+      // Published resets are public history; only the publish server action appends them.
+      match /renovaciones/{renovacionId} {
+        allow read: if true;
+        allow write: if false;
+      }
+
+      // Occupancy buckets and the weekly summary: server only, read with the Admin SDK and cached.
+      match /aforoDias/{dia} {
+        allow read, write: if false;
+      }
+
+      match /aforoResumen/{resumen} {
+        allow read, write: if false;
+      }
     }
 
-    match /avisos/{avisoId} {
-      allow read: if true;
-      allow create: if request.auth != null && (
-        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'superadmin' || 
-        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.adminRocoId == request.resource.data.rocodromoId
-      );
-      allow update, delete: if request.auth != null && (
-        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'superadmin' || 
-        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.adminRocoId == resource.data.rocodromoId
-      );
-    }
+    // ---------- Audit log ----------
 
-    match /vias/{viaId} {
-      allow read: if true;
-      allow create: if request.auth != null && (
-        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'superadmin' || 
-        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.adminRocoId == request.resource.data.rocodromoId
-      );
-      allow update, delete: if request.auth != null && (
-        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'superadmin' || 
-        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.adminRocoId == resource.data.rocodromoId
-      );
-    }
-
-    match /posts/{postId} {
-      allow read: if true;
-      allow create: if request.auth != null;
-      allow update, delete: if request.auth != null && (
-        resource.data.autorId == request.auth.uid ||
-        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'superadmin' ||
-        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.adminRocoId == resource.data.rocodromoId
-      );
-    }
-
-    match /{document=**} {
-      allow read, write: if request.auth != null && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'superadmin';
+    match /auditoria/{entradaId} {
+      allow read: if isSuperadmin();
+      allow write: if false;
     }
   }
 }

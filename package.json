@@ -4,25 +4,36 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev-local.ps1",
+    "emulador:guardar": "firebase emulators:export .emulador --project vertical-hub-eu --force",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-vertical-hub \"node scripts/run-rules-tests.mjs\""
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^9.0.1",
-    "@react-google-maps/api": "^2.20.8",
     "firebase": "^12.13.0",
+    "firebase-admin": "^13.10.0",
+    "leaflet": "^1.9.4",
     "lucide-react": "^1.16.0",
     "next": "16.2.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "sass": "^1.99.0"
+    "react-leaflet": "^5.0.0",
+    "sass": "^1.99.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.2.6"
+    "eslint-config-next": "16.2.6",
+    "firebase-tools": "^14.27.0",
+    "vitest": "^3.2.7"
   }
 }

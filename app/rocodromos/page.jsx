@@ -1,7 +1,6 @@
-'use client'
+import { permanentRedirect } from 'next/navigation';
 
-import Rocodromos from "@/components/templates/rocodromos";
-
+// The directory now lives on the home page.
 export default function RocodromosPage() {
-    return <Rocodromos />;
+  permanentRedirect('/#directorio');
 }

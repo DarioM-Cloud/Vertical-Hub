@@ -1,43 +1,32 @@
-import { db } from '@/lib/firebase';
-import { collection, getDocs } from 'firebase/firestore';
-import ClientPage from './client-page';
+import { notFound } from 'next/navigation';
+import FichaRocodromo from '@/components/templates/fichaRocodromo';
+import { leerFicha } from '@/lib/server/ficha';
 
-export async function generateStaticParams() {
-  try {
-    const querySnapshot = await getDocs(collection(db, 'rocodromos'));
-    
-    if (querySnapshot.empty) {
-      throw new Error('Fallback');
-    }
+// Gym page, rendered on the server and cached for 5 minutes (docs/design.md §7): the hourly
+// occupancy and the CMS changes show within minutes, and a busy page costs a few reads an hour.
+export const revalidate = 300;
 
-    return querySnapshot.docs.map((doc) => ({
-      id: doc.id,
-    }));
-  } catch (error) {
-    return [
-      { id: "beclimb-malaga" },
-      { id: "biwak" },
-      { id: "campobase-burgos" },
-      { id: "cereza-wall" },
-      { id: "hangar-4" },
-      { id: "natural-climb" },
-      { id: "rocopolis" },
-      { id: "sharma-bcn" },
-      { id: "skala-burgos" },
-      { id: "soul-climb" },
-      { id: "sputnik-las-rozas" },
-      { id: "arkose-madrid" },
-      { id: "the-wall-alicante" },
-      { id: "indoorwall-bilbao" },
-      { id: "flashh-bcn" },
-      { id: "geko-valladolid" },
-      { id: "9a-murcia" },
-      { id: "climbat-madrid" }
-    ];
-  }
+// No page is built ahead: each gym is rendered on its first visit and then served from the cache.
+export function generateStaticParams() {
+  return [];
+}
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const ficha = await leerFicha(id);
+  if (!ficha) return { title: 'Rocódromo no encontrado · Vertical Hub' };
+  const { gym } = ficha;
+  return {
+    title: `${gym.nombre} · ${gym.ciudad} · Vertical Hub`,
+    description: gym.tipo === 'demo'
+      ? `${gym.nombre}: rocódromo de ejemplo, con vías, renovaciones, eventos y aforo de muestra.`
+      : `${gym.nombre} en ${gym.ciudad}: dirección, modalidades y web oficial.`,
+  };
 }
 
 export default async function RocodromoPage({ params }) {
-  const resolvedParams = await params;
-  return <ClientPage id={resolvedParams.id} />;
+  const { id } = await params;
+  const ficha = await leerFicha(id);
+  if (!ficha) notFound();
+  return <FichaRocodromo {...ficha} />;
 }

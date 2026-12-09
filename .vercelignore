@@ -1,0 +1,18 @@
+# Files `vercel deploy` must never upload from a local folder: secrets first, then what the build does not need.
+.env*
+!.env.example
+*firebase-adminsdk*.json
+service-account*.json
+*.pem
+*-debug.log
+npm-debug.log*
+.emulador/
+.firebase/
+.agents/
+.next/
+out/
+node_modules/
+coverage/
+tests/
+scripts/
+docs/

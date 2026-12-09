@@ -1,0 +1,282 @@
+// Gym directory on the home page.
+$ink: #0f172a;
+$muted: #475569;
+$line: #e2e8f0;
+$primary: #2563eb;
+$radius: 14px;
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 2px;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.directorio {
+  margin-top: 48px;
+  scroll-margin-top: 80px;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.nota {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: $muted;
+}
+
+@mixin segmento {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid $line;
+  background: #ffffff;
+  color: $ink;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  @include focus-ring;
+
+  &[aria-pressed='true'] {
+    border-color: $ink;
+    background: $ink;
+    color: #ffffff;
+  }
+}
+
+.vistas {
+  display: inline-flex;
+
+  button {
+    @include segmento;
+
+    &:first-child { border-radius: 10px 0 0 10px; }
+    &:last-child { border-radius: 0 10px 10px 0; border-left: 0; }
+  }
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.buscador {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: $muted;
+
+  &:focus-within { outline: 2px solid $primary; outline-offset: 1px; }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: $ink;
+    font: inherit;
+    font-size: 15px;
+  }
+}
+
+.ciudad select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: $ink;
+  font: inherit;
+  font-size: 15px;
+  @include focus-ring;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  button {
+    @include segmento;
+    border-radius: 999px;
+    min-height: 44px;
+  }
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: $radius;
+  background: #ffffff;
+  color: inherit;
+  text-decoration: none;
+  @include focus-ring;
+
+  &:hover { border-color: #cbd5e1; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); }
+}
+
+.imagen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #0f172a;
+}
+
+.foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+// Same climbing-hold pattern as the gym page when there is no photo yet.
+.patron {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 30%, rgba(96, 165, 250, 0.35) 0 7px, transparent 8px),
+    radial-gradient(circle at 72% 22%, rgba(250, 204, 21, 0.3) 0 6px, transparent 7px),
+    radial-gradient(circle at 84% 64%, rgba(248, 113, 113, 0.3) 0 9px, transparent 10px),
+    radial-gradient(circle at 40% 70%, rgba(74, 222, 128, 0.25) 0 5px, transparent 6px),
+    linear-gradient(135deg, #1e293b 0%, #1e3a8a 100%);
+}
+
+.ilustrativa {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.75);
+  color: #ffffff;
+  font-size: 12px;
+}
+
+.cuerpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 16px;
+}
+
+.nombre {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.lugar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 14px;
+  color: $muted;
+}
+
+.modalidades {
+  margin: 0;
+  font-size: 14px;
+  color: $muted;
+}
+
+@mixin marca {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cuerpo > .marcaReal,
+.cuerpo > .marcaEjemplo { margin-top: auto; }
+
+.modalidades { margin-bottom: 10px; }
+
+.marcaReal {
+  @include marca;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.marcaEjemplo {
+  @include marca;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.mapa {
+  height: 480px;
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: $radius;
+
+  @include mobile { height: 380px; }
+}
+
+.vacio {
+  padding: 32px;
+  border: 1px dashed #cbd5e1;
+  border-radius: $radius;
+  text-align: center;
+  color: $muted;
+
+  p { margin: 0 0 12px; }
+
+  button {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: $ink;
+    font: inherit;
+    cursor: pointer;
+    @include focus-ring;
+  }
+}

@@ -1,0 +1,99 @@
+$ink: #0f172a;
+$muted: #475569;
+$line: #e2e8f0;
+
+.pagina {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 28px 20px 80px;
+  color: $ink;
+}
+
+.titulo {
+  margin: 0;
+  font-size: clamp(26px, 3.4vw, 34px);
+  font-weight: 700;
+}
+
+.intro {
+  margin: 10px 0 24px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: $muted;
+
+  a { color: $ink; font-weight: 600; }
+}
+
+.vacio { color: $muted; }
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border: 1px solid $line;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.miniatura {
+  flex-shrink: 0;
+  width: 112px;
+  height: 72px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: $line;
+
+  @include mobile { width: 84px; height: 60px; }
+}
+
+.texto { min-width: 0; }
+
+.gym {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+
+  a {
+    color: $ink;
+
+    &:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.ciudad {
+  font-weight: 400;
+  color: $muted;
+}
+
+.ejemplo {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.credito {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: $muted;
+  overflow-wrap: anywhere;
+
+  a { color: $ink; }
+}

@@ -1,0 +1,236 @@
+.muros {
+  margin-top: 32px;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ejemplo {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+.herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+}
+
+.chip {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #475569;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #1e40af;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+  overflow: hidden;
+
+  > li + li { border-top: 1px solid #e2e8f0; }
+}
+
+.resumen {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto minmax(0, 1.1fr) 18px;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker { display: none; }
+
+  &:hover { background: #f8fafc; }
+
+  &:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: -2px;
+  }
+
+  @include mobile {
+    grid-template-columns: 10px minmax(0, 1fr) auto 18px;
+    grid-template-areas:
+      'estado nombre tipo flecha'
+      '. datos datos .';
+    row-gap: 4px;
+
+    .estado { grid-area: estado; }
+    .nombre { grid-area: nombre; }
+    .tipo { grid-area: tipo; }
+    .datos { grid-area: datos; }
+    .flecha { grid-area: flecha; }
+  }
+}
+
+.estado {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.fresco { background: #16a34a; }
+.medio { background: #d97706; }
+.pendiente { background: #94a3b8; }
+.equipando { background: #2563eb; }
+
+.nombre {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.zona {
+  font-weight: 400;
+  color: #475569;
+}
+
+.tipo {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.renovado {
+  font-size: 13px;
+  color: #475569;
+}
+
+.flecha {
+  color: #475569;
+  transition: transform 0.15s ease;
+
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+}
+
+.muro[open] .flecha { transform: rotate(180deg); }
+
+.vias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0 16px 16px 38px;
+  list-style: none;
+
+  @include mobile { padding-left: 16px; }
+}
+
+.via {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #f8fafc;
+  font-size: 14px;
+  transition: border-color 150ms ease-out, background 150ms ease-out;
+
+  &:hover {
+    border-color: #94a3b8;
+    background: #ffffff;
+  }
+
+  strong { font-weight: 700; }
+}
+
+// Hold colour as plain text: the grade is what matters, the name only helps find it on the wall.
+.presa {
+  font-size: 13px;
+  color: #475569;
+}
+
+.sinVias {
+  margin: 0;
+  padding: 0 16px 16px 38px;
+  font-size: 14px;
+  color: #475569;
+}
+
+.vacios {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #475569;
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 4px;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker { display: none; }
+
+    &:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+  }
+
+  &[open] .flecha { transform: rotate(180deg); }
+
+  p {
+    margin: 4px 0 0;
+    padding: 0 4px;
+    line-height: 1.6;
+  }
+}

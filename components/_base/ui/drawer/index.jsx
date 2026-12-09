@@ -6,14 +6,12 @@ import { X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { usePrivacyToggle } from '@/hooks/usePrivacyToggle';
 import MainStep from './steps/MainStep';
-import NotificationsStep from './steps/NotificationsStep';
 import PrivacyStep from './steps/PrivacyStep';
 import styles from './drawer.module.scss';
 
 export default function SettingsDrawer({ isOpen, onClose }) {
   const { logout, user } = useAuth();
   const [activeView, setActiveView] = useState('main');
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const { isPrivate, togglePrivacy } = usePrivacyToggle(user?.uid);
 
   const handleLogout = async () => {
@@ -49,14 +47,6 @@ export default function SettingsDrawer({ isOpen, onClose }) {
               onNavigate={setActiveView}
               onClose={resetAndClose}
               onLogout={handleLogout}
-            />
-          )}
-
-          {activeView === 'notifications' && (
-            <NotificationsStep
-              onBack={() => setActiveView('main')}
-              enabled={notificationsEnabled}
-              onToggle={() => setNotificationsEnabled(!notificationsEnabled)}
             />
           )}
 

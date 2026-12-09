@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { db } from '@/lib/firebase';
-import { collection, getDocs, doc, updateDoc } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 import { useAuth } from '@/hooks/useAuth';
+import { setUserRole } from '@/lib/actions/roles';
 import AdminRolesTemplate from '@/components/templates/roles/adminRoles';
 import Loader from '@/components/_base/ui/loader';
 
@@ -45,11 +46,9 @@ export default function AdminRolesPage() {
 
   const handleUpdateUserRole = async (userId, nuevoRol, adminRocoId = null) => {
     try {
-      const userRef = doc(db, 'usuarios', userId);
-      await updateDoc(userRef, {
-        rol: nuevoRol,
-        adminRocoId: nuevoRol === 'rocoadmin' ? adminRocoId : null
-      });
+      // Roles are custom claims, set only on the server (docs/design.md §5.2).
+      const result = await setUserRole(userId, nuevoRol, nuevoRol === 'rocoadmin' ? adminRocoId : null);
+      if (!result.ok) throw new Error(result.error);
       setUsuarios(prev => prev.map(u => u.id === userId ? { ...u, rol: nuevoRol, adminRocoId: nuevoRol === 'rocoadmin' ? adminRocoId : null } : u));
     } catch (error) {
       console.error(error);

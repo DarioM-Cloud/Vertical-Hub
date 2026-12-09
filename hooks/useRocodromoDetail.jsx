@@ -8,7 +8,6 @@ export function useRocodromoDetail(rocoId) {
   const [rocodromo, setRocodromo] = useState(null);
   const [vias, setVias] = useState([]);
   const [avisos, setAvisos] = useState([]);
-  const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -38,17 +37,6 @@ export function useRocodromoDetail(rocoId) {
         return timeB - timeA;
       });
       setAvisos(fetchedAvisos);
-    });
-
-    const postsQuery = query(collection(db, 'posts'), where('rocodromoId', '==', rocoId));
-    const unsubPosts = onSnapshot(postsQuery, (snapshot) => {
-      const fetchedPosts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      fetchedPosts.sort((a, b) => {
-        const timeA = a.fecha?.toMillis ? a.fecha.toMillis() : Date.now();
-        const timeB = b.fecha?.toMillis ? b.fecha.toMillis() : Date.now();
-        return timeB - timeA;
-      });
-      setPosts(fetchedPosts);
       setLoading(false);
     });
 
@@ -56,9 +44,8 @@ export function useRocodromoDetail(rocoId) {
       unsubRoco();
       unsubVias();
       unsubAvisos();
-      unsubPosts();
     };
   }, [rocoId]);
 
-  return { rocodromo, vias, avisos, posts, loading };
+  return { rocodromo, vias, avisos, loading };
 }

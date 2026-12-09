@@ -1,0 +1,31 @@
+name: Simulated turnstile
+
+# Plays the turnstile gateway of the demo gyms: once an hour it sends the last full hour's
+# entries and exits to the app (docs/design.md §5.4). About 24 calls a day.
+on:
+  schedule:
+    - cron: '5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aforo-simulado
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The script only imports two files from lib/ and uses fetch, so no npm install is needed.
+      - name: Send the last hour
+        run: node scripts/simulate-turnstile.mjs
+        env:
+          AFORO_INGEST_URL: ${{ secrets.AFORO_INGEST_URL }}
+          AFORO_INGEST_SECRET: ${{ secrets.AFORO_INGEST_SECRET }}

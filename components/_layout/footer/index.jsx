@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import styles from './footer.module.scss';
 
 export default function Footer() {
@@ -12,18 +13,15 @@ export default function Footer() {
         <div className={styles.group}>
           <h3>Explorar</h3>
           <ul>
-            <li>Radar de centros</li>
-            <li>Partner Check</li>
-            <li>Comunidad</li>
+            <li><Link href="/rocodromos">Radar de centros</Link></li>
           </ul>
         </div>
 
         <div className={styles.group}>
-          <h3>Soporte</h3>
+          <h3>Información</h3>
           <ul>
-            <li>Contacto</li>
-            <li>Privacidad</li>
-            <li>Términos</li>
+            <li><Link href="/privacidad">Privacidad</Link></li>
+            <li><Link href="/creditos">Créditos de las fotos</Link></li>
           </ul>
         </div>
       </div>

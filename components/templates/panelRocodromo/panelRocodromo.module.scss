@@ -1,0 +1,652 @@
+// Slate palette of the app; text and controls meet WCAG 2.2 AA contrast on white.
+$ink: #0f172a;
+$muted: #475569;
+$line: #e2e8f0;
+$surface: #ffffff;
+$canvas: #f8fafc;
+$primary: #2563eb;
+$primary-hover: #1d4ed8;
+$fresh: #16a34a;
+$medium: #d97706;
+$due: #dc2626;
+$radius: 12px;
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 2px;
+  }
+}
+
+@mixin button-base {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  @include focus-ring;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 20px 96px;
+  color: $ink;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: $primary;
+}
+
+.title {
+  margin: 4px 0 2px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.meta {
+  margin: 0;
+  font-size: 15px;
+  color: $muted;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.demoBadge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.linkButton {
+  @include button-base;
+  border: 1px solid $line;
+  background: $surface;
+  color: $ink;
+  text-decoration: none;
+
+  &:hover { border-color: #cbd5e1; }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+
+  @include mobile { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.stat {
+  padding: 14px 16px;
+  border-radius: $radius;
+  background: #f1f5f9;
+
+  dt {
+    font-size: 13px;
+    color: $muted;
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-size: 26px;
+    font-weight: 700;
+
+    span {
+      font-size: 14px;
+      font-weight: 400;
+      color: $muted;
+    }
+  }
+}
+
+.statText {
+  font-size: 20px !important;
+}
+
+// Desktop: walls on the left, occupancy and events stacked on the right.
+// Narrow screens: occupancy first (a glance), then walls, then the events form.
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'muros aforo'
+    'muros eventos';
+  gap: 20px;
+  align-items: start;
+
+  @media (max-width: #{$bp-tablet - 1px}) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: 'aforo' 'muros' 'eventos';
+  }
+}
+
+.areaAforo { grid-area: aforo; }
+.areaMuros { grid-area: muros; }
+.areaEventos { grid-area: eventos; }
+
+.card {
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius;
+  padding: 20px;
+}
+
+.sectionHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.hint {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: $muted;
+}
+
+.footnote {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: $muted;
+}
+
+.empty {
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: $muted;
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  @include button-base;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: $surface;
+  color: $muted;
+
+  &[aria-pressed='true'] {
+    border-color: $primary;
+    background: #eff6ff;
+    color: #1e40af;
+  }
+}
+
+.chipCount {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+// Rows share one column grid (subgrid), so bars and buttons line up from row to row.
+.muros {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  column-gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  @include mobile { display: block; }
+}
+
+.muro {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  grid-template-areas: 'info frescura acciones';
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid $line;
+
+  &:first-child { border-top: none; }
+
+  // Phone: name and button on one line, freshness underneath.
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'info acciones'
+      'frescura frescura';
+    gap: 10px 12px;
+  }
+}
+
+// A wall being reset has two buttons, too wide to share the line on a phone.
+.muroEquipando {
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'info' 'frescura' 'acciones';
+  }
+}
+
+.muroInfo { grid-area: info; min-width: 0; }
+
+.muroNombre {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.muroZona {
+  font-weight: 400;
+  color: $muted;
+}
+
+.muroDetalle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: $muted;
+}
+
+.tipoMuro {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+}
+
+.frescura {
+  grid-area: frescura;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.frescuraTexto {
+  font-size: 13px;
+  color: $muted;
+}
+
+.tocaRenovar {
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 4px;
+}
+
+.fresco { background: $fresh; }
+.medio { background: $medium; }
+.pendiente { background: $due; }
+.aforo_tranquilo { background: $fresh; }
+.aforo_normal { background: $medium; }
+.aforo_lleno { background: $due; }
+
+.equipando {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.muroAcciones {
+  grid-area: acciones;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.muroEquipando .muroAcciones {
+  @include mobile { justify-content: flex-start; }
+}
+
+.primary {
+  @include button-base;
+  border: 1px solid $primary;
+  background: $primary;
+  color: #ffffff;
+
+  &:hover:not(:disabled) { background: $primary-hover; }
+}
+
+.secondary {
+  @include button-base;
+  border: 1px solid $line;
+  background: $surface;
+  color: $ink;
+
+  &:hover:not(:disabled) { border-color: #cbd5e1; background: $canvas; }
+}
+
+.ghost {
+  @include button-base;
+  border: 1px solid transparent;
+  background: transparent;
+  color: $muted;
+
+  &:hover:not(:disabled) { background: #f1f5f9; color: $ink; }
+}
+
+.danger {
+  @include button-base;
+  min-height: 32px;
+  border: 1px solid $due;
+  background: $due;
+  color: #ffffff;
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: $muted;
+  cursor: pointer;
+  @include focus-ring;
+
+  &:hover { background: #f1f5f9; color: $ink; }
+}
+
+.aforoNumero {
+  margin: 12px 0 10px;
+  font-size: 32px;
+  font-weight: 700;
+
+  span {
+    font-size: 15px;
+    font-weight: 400;
+    color: $muted;
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  label {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  input,
+  select,
+  textarea {
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    color: $ink;
+    background: $surface;
+    @include focus-ring;
+
+    &[aria-invalid='true'] { border-color: $due; }
+  }
+
+  textarea { resize: vertical; }
+}
+
+.error {
+  margin: 0;
+  font-size: 13px;
+  color: #b91c1c;
+}
+
+.ayuda {
+  margin: 0;
+  font-size: 13px;
+  color: #475569;
+}
+
+// Two short fields side by side (start and end, price and places).
+.fila {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.masDatos {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  summary {
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.masDatosCuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 12px 12px;
+}
+
+.eventos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid $line;
+}
+
+.evento {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid $line;
+}
+
+.eventoTitulo {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.eventoFecha {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: $muted;
+}
+
+.confirm {
+  display: flex;
+  gap: 4px;
+}
+
+.dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  padding: 20px;
+  border: 1px solid $line;
+  border-radius: $radius;
+  color: $ink;
+
+  &::backdrop { background: rgba(15, 23, 42, 0.45); }
+}
+
+.dialogHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.viasLista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.viaFila {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 96px 32px;
+  gap: 8px;
+  align-items: center;
+
+  select {
+    min-height: 36px;
+    padding: 0 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    background: $surface;
+    color: $ink;
+    @include focus-ring;
+  }
+}
+
+.swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.2);
+}
+
+.dialogFoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid $line;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  z-index: 50;
+
+  &.ok,
+  &.error {
+    padding: 8px 8px 8px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #ffffff;
+  }
+
+  &.ok { background: $ink; }
+  &.error { background: #b91c1c; }
+
+  .iconButton {
+    color: #ffffff;
+
+    &:hover { background: rgba(255, 255, 255, 0.15); color: #ffffff; }
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

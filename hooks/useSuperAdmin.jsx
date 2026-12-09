@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { db } from '@/lib/firebase';
+import { setUserBlocked, setUserRole } from '@/lib/actions/roles';
 import { collection, onSnapshot, doc, updateDoc, addDoc, deleteDoc } from 'firebase/firestore';
 
 export function useSuperAdmin() {
@@ -93,13 +94,17 @@ export function useSuperAdmin() {
 
   const updateUserRole = async (id, newRole, adminRocoId = null) => {
     try {
-      await updateDoc(doc(db, 'usuarios', id), { rol: newRole, adminRocoId });
+      // Roles are custom claims, set only on the server (docs/design.md §5.2).
+      const result = await setUserRole(id, newRole, newRole === 'rocoadmin' ? adminRocoId : null);
+      if (!result.ok) throw new Error(result.error);
     } catch (error) {}
   };
 
   const toggleBlockUser = async (id, currentStatus) => {
     try {
-      await updateDoc(doc(db, 'usuarios', id), { bloqueado: !currentStatus });
+      // Blocking disables the account on the server (docs/design.md §5.1).
+      const result = await setUserBlocked(id, !currentStatus);
+      if (!result.ok) throw new Error(result.error);
     } catch (error) {}
   };
 

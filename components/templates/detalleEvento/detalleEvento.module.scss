@@ -1,0 +1,267 @@
+$ink: #0f172a;
+$muted: #475569;
+$line: #e2e8f0;
+$primary: #2563eb;
+$radius: 14px;
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 2px;
+  }
+}
+
+.pagina {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 16px 20px 80px;
+  color: $ink;
+}
+
+.migas ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: $muted;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  li:last-child {
+    display: block;
+    max-width: 40ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  a {
+    color: inherit;
+    @include focus-ring;
+  }
+}
+
+.cabecera {
+  padding: 28px 28px 24px;
+  border-radius: $radius;
+
+  @include mobile { padding: 22px 18px 18px; }
+}
+
+// Same colours as the event cards, one shade darker for the larger text.
+.competicion { background: #fee2e2; color: #7f1d1d; }
+.curso { background: #dbeafe; color: #1e3a8a; }
+.quedada { background: #dcfce7; color: #14532d; }
+.apertura { background: #fef3c7; color: #78350f; }
+.otro { background: #f1f5f9; color: #1e293b; }
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ejemplo {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.titulo {
+  margin: 10px 0 0;
+  font-size: clamp(26px, 3.6vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 1.15;
+}
+
+.subtitulo {
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+
+.avisoPasado,
+.avisoEjemplo {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.avisoPasado { background: #f1f5f9; color: #334155; }
+.avisoEjemplo { background: #fef9c3; color: #713f12; }
+
+.cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 28px;
+  margin-top: 24px;
+
+  @media (max-width: #{$bp-tablet - 1px}) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+.principal {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.seccionTitulo {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.texto {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.mapa {
+  height: 260px;
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: $radius;
+}
+
+.lateral {
+  position: sticky;
+  top: 80px;
+  align-self: start;
+  padding: 18px;
+  border: 1px solid $line;
+  border-radius: $radius;
+  background: #ffffff;
+
+  // Facts and actions first on a phone: that is what people open the page for.
+  @media (max-width: #{$bp-tablet - 1px}) {
+    position: static;
+    order: -1;
+  }
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+
+  dt {
+    font-size: 13px;
+    font-weight: 600;
+    color: $muted;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 15px;
+    line-height: 1.45;
+
+    a {
+      color: $ink;
+      font-weight: 600;
+      @include focus-ring;
+    }
+  }
+}
+
+.plazasTotal { color: $muted; }
+
+.barra {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: $line;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: $ink;
+  }
+}
+
+.acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid $line;
+}
+
+@mixin boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  @include focus-ring;
+}
+
+.botonPrincipal {
+  @include boton;
+  border: 1px solid $ink;
+  background: $ink;
+  color: #ffffff;
+
+  &:hover { background: #1e293b; }
+}
+
+.botonSecundario {
+  @include boton;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: $ink;
+
+  &:hover { background: #f8fafc; }
+}
+
+.estado {
+  min-height: 18px;
+  font-size: 13px;
+  color: #166534;
+  text-align: center;
+}
+
+.otros {
+  margin-top: 40px;
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}

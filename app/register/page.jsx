@@ -16,8 +16,9 @@ export default function RegisterPage() {
       return;
     }
 
-    if (password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres.');
+    // Minimum agreed in docs/design.md §5.1; Firebase Auth's password policy enforces it on the server too.
+    if (password.length < 10) {
+      setError('La contraseña debe tener al menos 10 caracteres.');
       return;
     }
 
@@ -26,6 +27,11 @@ export default function RegisterPage() {
       await register(email, password, nombre);
       router.push('/perfil');
     } catch (err) {
+      // The account exists but the server session failed: signing in again is enough.
+      if (err?.message === 'session_failed') {
+        setError('Cuenta creada, pero no se pudo iniciar sesión. Entra desde "Iniciar sesión".');
+        return;
+      }
       setError('Error al crear la cuenta. El correo podría estar en uso.');
     }
   };

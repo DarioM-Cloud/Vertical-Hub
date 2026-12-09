@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronRight, LogOut, Bell, Shield, User } from 'lucide-react';
+import { ChevronRight, LogOut, Shield, User } from 'lucide-react';
 import Button from '@/components/_base/ui/button';
 import styles from './mainStep.module.scss';
 
@@ -15,14 +15,6 @@ export default function MainStep({ onNavigate, onClose, onLogout }) {
         </div>
         <ChevronRight size={18} className={styles.chevron} />
       </Link>
-
-      <button className={styles.menuItem} onClick={() => onNavigate('notifications')}>
-        <div className={styles.menuItemLeft}>
-          <Bell size={18} strokeWidth={2.5} />
-          <span>Notificaciones</span>
-        </div>
-        <ChevronRight size={18} className={styles.chevron} />
-      </button>
 
       <button className={styles.menuItem} onClick={() => onNavigate('privacy')}>
         <div className={styles.menuItemLeft}>

@@ -80,6 +80,11 @@ export default function RegisterTemplate({ onRegister, error }) {
           </form>
 
           <Text className={styles.footerText}>
+            Al registrarte, tus datos se tratan como explica la{' '}
+            <Link href="/privacidad">política de privacidad</Link>.
+          </Text>
+
+          <Text className={styles.footerText}>
             ¿Ya tienes cuenta? <Link href="/login">Inicia sesión aquí</Link>
           </Text>
         </div>

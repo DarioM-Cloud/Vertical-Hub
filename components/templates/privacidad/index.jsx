@@ -1,0 +1,98 @@
+import Link from 'next/link';
+import styles from './privacidad.module.scss';
+
+// Bump the date whenever the text changes: users see which version they read.
+const ACTUALIZADA = '9 de diciembre de 2026';
+const CONTACTO_URL = 'https://github.com/DarioM-Cloud';
+
+// The address comes from the environment (Vercel), so it never lives in the public repository.
+// The page is static: a change needs a redeploy. Without it, the GitHub profile is the contact.
+function contactoEmail() {
+  const email = (process.env.CONTACTO_EMAIL ?? '').trim();
+  return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email) ? email : null;
+}
+
+/** Minimal privacy notice (GDPR art. 13) for the demo. Server component. */
+export default function Privacidad() {
+  const email = contactoEmail();
+  return (
+    <div className={styles.pagina}>
+      <h1 className={styles.titulo}>Política de privacidad</h1>
+      <p className={styles.fecha}>Última actualización: {ACTUALIZADA}</p>
+
+      <p className={styles.aviso}>
+        Vertical Hub es un <strong>proyecto de demostración</strong> de un portfolio personal, sin fines
+        comerciales. Los rocódromos marcados como «Ejemplo» son ficticios.
+      </p>
+
+      <section className={styles.bloque}>
+        <h2>Quién trata tus datos</h2>
+        <p>
+          El responsable es el autor del proyecto, Dario, a título personal.{' '}
+          {email ? (
+            <>Puedes escribir a <a href={`mailto:${email}`}>{email}</a>.</>
+          ) : (
+            <>Puedes contactar a través de{' '}
+              <a href={CONTACTO_URL} target="_blank" rel="noopener noreferrer">su perfil de GitHub</a>.</>
+          )}
+        </p>
+      </section>
+
+      <section className={styles.bloque}>
+        <h2>Qué datos guardamos</h2>
+        <ul>
+          <li><strong>Cuenta:</strong> correo electrónico y contraseña (cifrada por Firebase Authentication), o tu cuenta de Google si entras con ella.</li>
+          <li><strong>Perfil:</strong> el nombre y, si los rellenas, la biografía, la foto, el grado y el nivel de escalada.</li>
+          <li><strong>Bitácora:</strong> las vías que registras como encadenadas.</li>
+          <li><strong>Datos técnicos:</strong> la dirección IP y los registros que generan los servidores al visitar la web.</li>
+        </ul>
+        <p>No hay publicidad, analítica de terceros ni venta de datos. El aforo que se muestra son recuentos por hora sin relación con ninguna persona.</p>
+      </section>
+
+      <section className={styles.bloque}>
+        <h2>Para qué y con qué base</h2>
+        <ul>
+          <li><strong>Darte una cuenta y guardar tu perfil y tu bitácora:</strong> ejecución del servicio que pides al registrarte (art. 6.1.b RGPD).</li>
+          <li><strong>Mostrar el mapa y mantener la web segura:</strong> interés legítimo (art. 6.1.f RGPD).</li>
+        </ul>
+      </section>
+
+      <section className={styles.bloque}>
+        <h2>Quién más los recibe</h2>
+        <ul>
+          <li><strong>Google (Firebase):</strong> autenticación y base de datos. La base de datos está en la UE (Países Bajos).</li>
+          <li><strong>Vercel:</strong> alojamiento de la web.</li>
+          <li><strong>OpenStreetMap Foundation:</strong> sirve las teselas del mapa y recibe tu dirección IP al cargarlas. No pone cookies.</li>
+        </ul>
+        <p>
+          Google y Vercel pueden tratar datos en Estados Unidos. Ambas están adheridas al Marco de Privacidad de
+          Datos UE-EE. UU. y ofrecen cláusulas contractuales tipo de la Comisión Europea.
+        </p>
+      </section>
+
+      <section className={styles.bloque}>
+        <h2>Cuánto tiempo</h2>
+        <p>Mientras tengas la cuenta. Si pides borrarla, se eliminan la cuenta, el perfil y la bitácora.</p>
+      </section>
+
+      <section className={styles.bloque}>
+        <h2>Cookies</h2>
+        <p>
+          Solo se usa la cookie <code>__session</code>, que mantiene la sesión iniciada, y el almacenamiento local
+          que Firebase necesita para iniciar sesión. Son estrictamente necesarias, así que no piden consentimiento.
+        </p>
+      </section>
+
+      <section className={styles.bloque}>
+        <h2>Tus derechos</h2>
+        <p>
+          Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad de tus datos por el
+          contacto de arriba. Si crees que no se han atendido bien, puedes reclamar ante la{' '}
+          <a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">Agencia Española de Protección de Datos</a>.
+        </p>
+      </section>
+
+      <p className={styles.volver}><Link href="/">Volver al inicio</Link></p>
+    </div>
+  );
+}

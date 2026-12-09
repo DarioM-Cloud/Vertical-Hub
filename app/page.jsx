@@ -1,15 +1,16 @@
-'use client';
+import Portada from '@/components/templates/portada';
+import { leerPortada } from '@/lib/server/portada';
 
-import { useRocodromos } from '@/hooks/useRocodromos';
-import { usePartnerCheck } from '@/hooks/usePartnerCheck';
-import HomeTemplate from '@/components/templates/home';
-import Loader from '@/components/_base/ui/loader';
+// Read on the server and cached for five minutes: the home page costs about 30 Firestore reads
+// per rebuild, not per visitor.
+export const revalidate = 300;
 
-export default function HomePage() {
-  const { rocodromos, loading: loadingRocos } = useRocodromos();
-  const { tickets, loading: loadingTickets } = usePartnerCheck();
+export const metadata = {
+  title: 'Vertical Hub · Rocódromos de España',
+  description: 'Encuentra rocódromo en España y mira los próximos eventos de los rocódromos.',
+};
 
-  if (loadingRocos || loadingTickets) return <Loader />;
-
-  return <HomeTemplate rocodromos={rocodromos || []} tickets={tickets || []} />;
+export default async function HomePage() {
+  const datos = await leerPortada();
+  return <Portada {...datos} />;
 }

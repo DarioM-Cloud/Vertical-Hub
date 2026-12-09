@@ -1,0 +1,65 @@
+.cabecera {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.titulo {
+  min-width: 0;
+}
+
+.controles {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+
+  @include mobile { display: none; }
+}
+
+.flecha {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #0f172a;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { background: #f1f5f9; }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+}
+
+.pista {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--columna);
+  gap: 12px;
+  // Room above and below so a card that lifts on hover is not clipped by the scroll box.
+  margin: -8px 0 0;
+  padding: 8px 2px 14px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  // No visible scrollbar: the arrows, swiping and trackpad scrolling move the cards.
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+
+  > li { scroll-snap-align: start; }
+
+  @include mobile { grid-auto-columns: var(--columna-movil); }
+}
