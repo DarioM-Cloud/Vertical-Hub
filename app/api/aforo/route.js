@@ -3,11 +3,11 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebase-admin';
-import { aplicarLectura, DIAS_RESUMEN, enZona, resumenSemanal } from '@/lib/aforo';
+import { aplicarLecturas, DIAS_RESUMEN, enZona, resumenSemanal } from '@/lib/aforo';
 import { aforoLectura } from '@/lib/schemas';
 
 // Turnstile ingestion (docs/design.md §5.4). Called once an hour by the simulator in
-// GitHub Actions; a real gym's turnstile would call it the same way.
+// GitHub Actions with every hour of today so far; a real gym's turnstile would call it the same way.
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,31 +29,46 @@ function autorizado(request) {
   return Boolean(token) && timingSafeEqual(digest(token), digest(secreto));
 }
 
-async function registrar(db, { rocodromoId, hora, entradas, salidas }) {
+/** Readings grouped by gym, then by Madrid day, with the hour bucket of each one. */
+function agrupar(lecturas) {
+  const porGym = new Map();
+  for (const { rocodromoId, hora, entradas, salidas } of lecturas) {
+    const zona = enZona(new Date(hora));
+    const dias = porGym.get(rocodromoId) ?? new Map();
+    const delDia = dias.get(zona.dia) ?? [];
+    delDia.push({ hora: zona.hora, entradas, salidas });
+    dias.set(zona.dia, delDia);
+    porGym.set(rocodromoId, dias);
+  }
+  return porGym;
+}
+
+/** Writes all the hours of one gym: one transaction (one write) per day touched. */
+async function registrar(db, rocodromoId, dias) {
   const gymRef = db.collection('rocodromos').doc(rocodromoId);
   const gym = await gymRef.get();
   const capacidad = gym.get('aforoCapacidad');
   if (!gym.exists || gym.get('tipo') !== 'demo' || !Number.isInteger(capacidad)) {
-    return { rocodromoId, ok: false, error: 'gym_not_accepted' };
+    return [{ rocodromoId, ok: false, error: 'gym_not_accepted' }];
   }
 
-  const inicio = new Date(hora);
-  const zona = enZona(inicio);
-  const diaRef = gymRef.collection('aforoDias').doc(zona.dia);
-
-  await db.runTransaction(async (tx) => {
-    const dia = await tx.get(diaRef);
-    const horas = aplicarLectura(dia.get('horas') ?? {}, zona.hora, entradas, salidas, capacidad);
-    tx.set(diaRef, {
-      fecha: zona.dia,
-      capacidad,
-      fuente: 'simulado',
-      horas,
-      actualizadoEn: FieldValue.serverTimestamp(),
+  const resultados = [];
+  for (const [fecha, lecturas] of dias) {
+    const diaRef = gymRef.collection('aforoDias').doc(fecha);
+    await db.runTransaction(async (tx) => {
+      const dia = await tx.get(diaRef);
+      const horas = aplicarLecturas(dia.get('horas') ?? {}, lecturas, capacidad);
+      tx.set(diaRef, {
+        fecha,
+        capacidad,
+        fuente: 'simulado',
+        horas,
+        actualizadoEn: FieldValue.serverTimestamp(),
+      });
     });
-  });
-
-  return { rocodromoId, ok: true, dia: zona.dia, hora: zona.hora };
+    resultados.push({ rocodromoId, ok: true, dia: fecha, horas: lecturas.length });
+  }
+  return resultados;
 }
 
 /** Recalculates the quiet-hours summary once a day per gym. */
@@ -109,10 +124,10 @@ export async function POST(request) {
   const db = adminDb();
   try {
     const resultados = [];
-    for (const lectura of parsed.data.lecturas) {
-      const resultado = await registrar(db, lectura);
-      if (resultado.ok) resultado.resumen = await resumirSiToca(db, lectura.rocodromoId, ahora);
-      resultados.push(resultado);
+    for (const [rocodromoId, dias] of agrupar(parsed.data.lecturas)) {
+      const delGym = await registrar(db, rocodromoId, dias);
+      if (delGym.every((r) => r.ok)) delGym.at(-1).resumen = await resumirSiToca(db, rocodromoId, ahora);
+      resultados.push(...delGym);
     }
     const status = resultados.every((r) => r.ok) ? 200 : 207;
     return NextResponse.json({ resultados }, { status });

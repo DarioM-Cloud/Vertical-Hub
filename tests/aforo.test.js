@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { aplicarLectura, enZona, nivelOcupacion, recalcularDia, resumenSemanal, ultimoDentro } from '@/lib/aforo';
-import { GIMNASIOS_DEMO, horaAnterior, horaIso, lecturaSimulada } from '@/lib/aforo-simulador';
+import { aplicarLectura, aplicarLecturas, enZona, nivelOcupacion, recalcularDia, resumenSemanal, ultimoDentro } from '@/lib/aforo';
+import { GIMNASIOS_DEMO, horaAnterior, horaIso, horasDelDia, lecturaSimulada, lecturasDelDia } from '@/lib/aforo-simulador';
 import { aforoLectura } from '@/lib/schemas';
 
 describe('time zone', () => {
@@ -46,6 +46,15 @@ describe('running total', () => {
     horas = aplicarLectura(horas, '10', 10, 0, 100);
     expect(horas['11'].dentro).toBe(15);
     expect(ultimoDentro(horas)).toEqual({ hora: '11', dentro: 15 });
+  });
+
+  it('applies several hours in one go, the last send of an hour winning', () => {
+    const horas = aplicarLecturas({ '10': { entradas: 99, salidas: 0 } }, [
+      { hora: '11', entradas: 5, salidas: 3 },
+      { hora: '10', entradas: 10, salidas: 0 },
+    ], 100);
+    expect(horas['10'].dentro).toBe(10);
+    expect(horas['11'].dentro).toBe(12);
   });
 
   it('has no latest value on an empty day', () => {
@@ -95,5 +104,57 @@ describe('simulated turnstile', () => {
   it('empties the gym at closing time', () => {
     const cierre = lecturaSimulada('demo-norte', new Date('2026-12-08T21:00:00Z')); // 22:00, last hour
     expect(cierre.salidas).toBe(GIMNASIOS_DEMO['demo-norte'].capacidad);
+  });
+});
+
+describe('simulated turnstile, today so far', () => {
+  const dosYCuarto = new Date('2026-12-09T13:47:00Z'); // 14:47 in Madrid, a Wednesday: last full hour 13:00
+
+  /** Applies readings to an empty store the way the endpoint does, per gym and day. */
+  function almacenar(lecturas, porLotes) {
+    const dias = {};
+    for (const lote of porLotes(lecturas)) {
+      for (const id of Object.keys(GIMNASIOS_DEMO)) {
+        const delGym = lote.filter((l) => l.rocodromoId === id)
+          .map(({ hora, entradas, salidas }) => ({ hora: enZona(new Date(hora)).hora, entradas, salidas }));
+        if (delGym.length) dias[id] = aplicarLecturas(dias[id] ?? {}, delGym, GIMNASIOS_DEMO[id].capacidad);
+      }
+    }
+    return dias;
+  }
+
+  it('lists every hour from midnight to the last full hour, in Madrid time', () => {
+    const horas = horasDelDia(dosYCuarto).map((h) => enZona(h).hora);
+    expect(horas).toEqual(['00', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13']);
+  });
+
+  it('covers the whole previous day just after midnight', () => {
+    const horas = horasDelDia(new Date('2026-12-09T23:05:00Z')); // 00:05 on the 10th in Madrid
+    expect(horas).toHaveLength(24);
+    expect(enZona(horas[0]).dia).toBe('2026-12-09');
+  });
+
+  it('has 25 hours on the day summer time ends', () => {
+    expect(horasDelDia(new Date('2026-10-25T23:30:00Z'))).toHaveLength(25); // 00:30 on the 26th
+  });
+
+  it('sends only open hours, in a body the endpoint accepts', () => {
+    const lecturas = lecturasDelDia(dosYCuarto);
+    const norte = lecturas.filter((l) => l.rocodromoId === 'demo-norte').map((l) => l.hora.slice(11, 13));
+    expect(norte).toEqual(['10', '11', '12', '13']);
+    expect(aforoLectura.safeParse({ lecturas }).success).toBe(true);
+    expect(aforoLectura.safeParse({ lecturas: lecturasDelDia(new Date('2026-12-09T23:05:00Z')) }).success).toBe(true);
+  });
+
+  it('heals the running total when earlier hourly runs were missed', () => {
+    const lecturas = lecturasDelDia(dosYCuarto);
+    const horaAHora = almacenar(lecturas, (ls) => ls.map((l) => [l]));
+    const soloUltima = almacenar(lecturas.filter((l) => l.hora.startsWith('2026-12-09T13')), (ls) => [ls]);
+    const todoDeUnaVez = almacenar(lecturas, (ls) => [ls]);
+
+    // The bug: a day that starts at 13:00 makes the gym look nearly empty.
+    expect(ultimoDentro(soloUltima['demo-norte']).dentro).toBeLessThan(ultimoDentro(horaAHora['demo-norte']).dentro);
+    // The fix: one run with today so far gives the same day as every run arriving on time.
+    expect(todoDeUnaVez).toEqual(horaAHora);
   });
 });

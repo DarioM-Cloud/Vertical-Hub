@@ -1,20 +1,20 @@
-// Simulated turnstile gateway (docs/design.md §5.4). Sends the last full hour's entries and
-// exits of every open demo gym to POST /api/aforo in one call.
+// Simulated turnstile gateway (docs/design.md §5.4). Sends the entries and exits of every open
+// demo gym for every hour of today up to the last full hour, in one call to POST /api/aforo.
+// Resending the earlier hours is harmless (same counts, overwritten) and repairs the hours a late
+// or skipped run left out, like a real gateway that resends its buffer after an outage.
 //
-//   node scripts/simulate-turnstile.mjs            # last full hour
+//   node scripts/simulate-turnstile.mjs            # today so far
 //   node scripts/simulate-turnstile.mjs --dry-run  # print the body, send nothing
 //
 // AFORO_INGEST_URL: full URL of the endpoint. AFORO_INGEST_SECRET: the shared secret.
-import { GIMNASIOS_DEMO, horaAnterior, lecturaSimulada } from '../lib/aforo-simulador.js';
+import { horaAnterior, lecturasDelDia } from '../lib/aforo-simulador.js';
 
 const dryRun = process.argv.includes('--dry-run');
-const inicio = horaAnterior();
-const lecturas = Object.keys(GIMNASIOS_DEMO)
-  .map((id) => lecturaSimulada(id, inicio))
-  .filter(Boolean);
+const ahora = new Date();
+const lecturas = lecturasDelDia(ahora);
 
 if (lecturas.length === 0) {
-  console.log(`${inicio.toISOString()}: every demo gym is closed, nothing to send.`);
+  console.log(`${horaAnterior(ahora).toISOString()}: every demo gym has been closed today so far, nothing to send.`);
   process.exit(0);
 }
 
@@ -37,5 +37,5 @@ const respuesta = await fetch(url, {
   signal: AbortSignal.timeout(30_000),
 });
 const texto = await respuesta.text();
-console.log(`${respuesta.status} ${texto}`);
+console.log(`${lecturas.length} hours sent: ${respuesta.status} ${texto}`);
 process.exit(respuesta.ok ? 0 : 1);

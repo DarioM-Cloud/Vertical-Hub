@@ -149,11 +149,11 @@ Roles are **custom claims** on the Firebase Auth user: `{ rol: "superadmin" }` o
 
 ### 5.4 Device ingestion
 
-`POST /api/aforo` receives turnstile counts. In the demo the sender is a GitHub Actions job (`.github/workflows/aforo-simulado.yml`) that runs at minute 5 of every hour and plays the turnstile gateway with a realistic weekday and weekend curve plus noise (`scripts/simulate-turnstile.mjs`).
+`POST /api/aforo` receives turnstile counts. In the demo the sender is a GitHub Actions job (`.github/workflows/aforo-simulado.yml`) that runs at minute 5 of every hour and plays the turnstile gateway with a realistic weekday and weekend curve plus noise (`scripts/simulate-turnstile.mjs`). Each run sends every hour of the day so far, not only the last one: scheduled runs are often late or skipped, and the running total starts at opening time, so a missing hour would leave the rest of the day too low. The counts are deterministic, so resending an hour changes nothing.
 
 - **Authentication**: `Authorization: Bearer <AFORO_INGEST_SECRET>`, compared in constant time. The secret is a GitHub Actions secret and a Vercel environment variable, never in the repository. A real gym would get its own key per device.
 - **Validation**: the body is checked with a zod schema (gym id, hour, entries and exits between 0 and 1,000); only gyms with `tipo: demo` and a capacity are accepted.
-- **Write**: one transaction per gym updates that day's bucket and the running total. About 24 calls and 50 writes a day for two demo gyms.
+- **Write**: the endpoint groups the readings by gym and day, and one transaction per gym and day updates the buckets and the running total, however many hours it carries. About 24 calls and 50 writes a day for two demo gyms.
 - **Daily summary**: the first call after 03:00 (Europe/Madrid) recalculates `aforoResumen/semanal` from the last 28 day documents, about 56 reads and 2 writes a day.
 - **Idempotent**: sending the same hour twice overwrites that bucket instead of adding to it, so a retried job cannot double-count.
 
