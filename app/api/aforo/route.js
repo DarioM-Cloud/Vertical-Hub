@@ -1,6 +1,7 @@
 import 'server-only';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebase-admin';
 import { aplicarLecturas, DIAS_RESUMEN, enZona, resumenSemanal } from '@/lib/aforo';
@@ -126,7 +127,11 @@ export async function POST(request) {
     const resultados = [];
     for (const [rocodromoId, dias] of agrupar(parsed.data.lecturas)) {
       const delGym = await registrar(db, rocodromoId, dias);
-      if (delGym.every((r) => r.ok)) delGym.at(-1).resumen = await resumirSiToca(db, rocodromoId, ahora);
+      if (delGym.every((r) => r.ok)) {
+        delGym.at(-1).resumen = await resumirSiToca(db, rocodromoId, ahora);
+        // The gym page caches for five minutes: refresh it so the new count shows on the next visit.
+        revalidatePath(`/rocodromos/${rocodromoId}`);
+      }
       resultados.push(...delGym);
     }
     const status = resultados.every((r) => r.ok) ? 200 : 207;

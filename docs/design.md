@@ -153,7 +153,7 @@ Roles are **custom claims** on the Firebase Auth user: `{ rol: "superadmin" }` o
 
 - **Authentication**: `Authorization: Bearer <AFORO_INGEST_SECRET>`, compared in constant time. The secret is a GitHub Actions secret and a Vercel environment variable, never in the repository. A real gym would get its own key per device.
 - **Validation**: the body is checked with a zod schema (gym id, hour, entries and exits between 0 and 1,000); only gyms with `tipo: demo` and a capacity are accepted.
-- **Write**: the endpoint groups the readings by gym and day, and one transaction per gym and day updates the buckets and the running total, however many hours it carries. About 24 calls and 50 writes a day for two demo gyms.
+- **Write**: the endpoint groups the readings by gym and day, and one transaction per gym and day updates the buckets and the running total, however many hours it carries. About 24 calls and 50 writes a day for two demo gyms. After writing, it revalidates that gym's public page, so the new count shows on the next visit instead of after the five-minute cache.
 - **Daily summary**: the first call after 03:00 (Europe/Madrid) recalculates `aforoResumen/semanal` from the last 28 day documents, about 56 reads and 2 writes a day.
 - **Idempotent**: sending the same hour twice overwrites that bucket instead of adding to it, so a retried job cannot double-count.
 
