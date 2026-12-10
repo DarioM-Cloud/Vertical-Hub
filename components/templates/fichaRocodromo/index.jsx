@@ -258,7 +258,7 @@ export default function FichaRocodromo({ gym, ahora, repetidas = [], muros = [],
       )}
 
       <div className={styles.cuerpo}>
-        <div className={styles.areaMuros}><Muros muros={muros} ejemplo /></div>
+        <div className={styles.areaMuros}><Muros muros={muros} ejemplo gym={{ id: gym.id, nombre: gym.nombre }} /></div>
         <div className={styles.areaEventos}><Eventos eventos={eventos} /></div>
         <div className={styles.areaInfo}><InfoPractica gym={gym} /></div>
       </div>

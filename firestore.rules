@@ -110,26 +110,32 @@ service cloud.firestore {
                      'rocodromoHabitual', 'ubicacion', 'esPrivado', 'creadoEn'])
         && validProfile(data())
         && isNow(data().creadoEn);
-      allow update: if signedIn() && me() == userId
-        && changesOnly(['nombre', 'bio', 'fotoPerfil', 'gradoMax', 'nivelEscalada', 'modalidadFavorita',
-                        'rocodromoHabitual', 'ubicacion', 'esPrivado'])
-        && validProfile(data());
+      // Profile changes go through lib/actions/escalador.js `guardarPerfil`, which also updates the
+      // public copy in `perfiles/{uid}`. A direct write here would let the two drift apart.
+      allow update: if false;
       // Account deletion is a server action (design §8), so it also removes Auth and files.
       allow delete: if false;
 
+      // Logbook: written by the server actions only, so the level in `perfiles/{uid}` always
+      // matches it. Other climbers see it through the server, after lib/conexiones.js allows it.
       match /ascensiones/{ascensionId} {
-        allow read, delete: if signedIn() && me() == userId;
-        allow create, update: if signedIn() && me() == userId
-          && onlyKeys(['rocodromoId', 'viaId', 'viaNombre', 'grado', 'modalidad', 'estilo', 'intentos', 'fecha'])
-          && (data().rocodromoId == null || text(data().rocodromoId, 80))
-          && (data().viaId == null || text(data().viaId, 128))
-          && text(data().viaNombre, 80)
-          && text(data().grado, 10)
-          && (data().modalidad == null || data().modalidad in ['deportiva', 'boulder'])
-          && (data().estilo == null || data().estilo in ['a_vista', 'flash', 'encadenada', 'pegues'])
-          && (data().intentos == null || (data().intentos is int && data().intentos >= 1 && data().intentos <= 999))
-          && data().fecha is timestamp;
+        allow read: if signedIn() && me() == userId;
+        allow write: if false;
       }
+
+      // Follows, both sides of each: written and read by the server only.
+      match /seguidores/{otroId} {
+        allow read, write: if false;
+      }
+      match /siguiendo/{otroId} {
+        allow read, write: if false;
+      }
+    }
+
+    // Public profile: what other climbers may see, written by the server from `usuarios/{uid}`
+    // and the logbook. Pages read it with the Admin SDK, so the browser needs no access.
+    match /perfiles/{userId} {
+      allow read, write: if false;
     }
 
     // ---------- Gyms ----------

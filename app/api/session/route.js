@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { adminAuth } from '@/lib/firebase-admin';
+import { adminAuth, adminDb } from '@/lib/firebase-admin';
+import { asegurarPerfil } from '@/lib/server/escaladores';
 import { isSameOrigin } from '@/lib/same-origin';
 import {
   RECENT_SIGN_IN_SECONDS,
@@ -34,6 +35,14 @@ export async function POST(request) {
     const sessionCookie = await adminAuth().createSessionCookie(idToken, {
       expiresIn: SESSION_MAX_AGE_SECONDS * 1000,
     });
+
+    // The public profile, so a new climber can be found from the first sign-in. It never blocks
+    // the sign-in: without it the profile page creates it on the first visit.
+    try {
+      await asegurarPerfil(adminDb(), decoded.uid);
+    } catch (error) {
+      console.error('[api/session] public profile not created:', error?.code ?? error?.name ?? 'unknown');
+    }
 
     const response = NextResponse.json({ ok: true });
     response.cookies.set(SESSION_COOKIE, sessionCookie, sessionCookieOptions);

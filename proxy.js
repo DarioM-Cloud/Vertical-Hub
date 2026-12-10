@@ -7,12 +7,7 @@ import { SESSION_COOKIE } from '@/lib/session-cookie';
 // for admin routes, the role claim, and answers with a real HTTP redirect before anything renders.
 // Admin layouts check the role and revocation again on the server, so this is not the only gate.
 export async function proxy(request) {
-  const { pathname, search, searchParams } = request.nextUrl;
-
-  // Other people's profiles (/perfil?id=…) stay public until they move to /escaladores/[id] (§7.1).
-  if (pathname === '/perfil' && searchParams.has('id')) {
-    return NextResponse.next();
-  }
+  const { pathname, search } = request.nextUrl;
 
   const value = request.cookies.get(SESSION_COOKIE)?.value;
   if (value) {
@@ -45,6 +40,8 @@ export const config = {
     '/admin-fotos',
     '/seed',
     '/perfil',
+    '/escaladores',
+    '/escaladores/:path*',
     '/ajustes',
   ],
 };

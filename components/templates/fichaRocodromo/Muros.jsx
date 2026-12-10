@@ -1,7 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronDown, Plus } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import FormAscension from '@/components/templates/escalador/FormAscension';
 import SelectorEscala from '@/components/_base/ui/selectorEscala';
 import { frescura } from '@/lib/catalogo';
 import Grado, { RangoGrado } from '@/components/_base/ui/grado';
@@ -24,8 +27,19 @@ function renovado(muro) {
 }
 
 /** Walls as a compact list: one line each, routes shown only when the climber opens a wall. */
-export default function Muros({ muros, ejemplo = false }) {
+export default function Muros({ muros, ejemplo = false, gym = null }) {
   const [filtro, setFiltro] = useState('todos');
+  const { user } = useAuth();
+  const [apuntando, setApuntando] = useState(null);
+  // Logging needs a session and a gym to point at; without either the list stays read-only.
+  const alApuntar = user && gym ? (muro, v) => setApuntando({
+    rocodromoId: gym.id,
+    rocodromoNombre: gym.nombre,
+    viaId: v.id,
+    viaNombre: v.colorNombre ? `${v.colorNombre} ${v.grado}` : v.grado,
+    grado: v.grado,
+    modalidad: muro.modalidad,
+  }) : null;
   const tipos = new Set(muros.map((m) => m.modalidad));
   const visibles = muros.filter((m) => filtro === 'todos' || m.modalidad === filtro);
   const conVias = visibles.filter((m) => m.vias.length > 0 || m.situacion === 'equipando');
@@ -52,9 +66,19 @@ export default function Muros({ muros, ejemplo = false }) {
         </div>
       </div>
 
+      {gym && !user && (
+        <p className={styles.apuntarAviso}>
+          <Link href={`/login?next=/rocodromos/${gym.id}`}>Inicia sesión</Link> para apuntar las vías que hagas en tu cuadernillo.
+        </p>
+      )}
+
       <ul className={styles.lista}>
-        {conVias.map((m) => <FilaMuro key={m.id} muro={m} />)}
+        {conVias.map((m) => <FilaMuro key={m.id} muro={m} alApuntar={alApuntar} />)}
       </ul>
+
+      {alApuntar && (
+        <FormAscension abierto={apuntando !== null} via={apuntando} alCerrar={() => setApuntando(null)} />
+      )}
 
       {/* Open walls with no routes yet add nothing to read: one folded line instead of a row each. */}
       {vacios.length > 0 && (
@@ -70,7 +94,7 @@ export default function Muros({ muros, ejemplo = false }) {
   );
 }
 
-function FilaMuro({ muro: m }) {
+function FilaMuro({ muro: m, alApuntar }) {
   const nivel = m.situacion === 'equipando' ? 'equipando' : frescura(m.ultimaRenovacion, m.diasRenovacion).nivel;
   return (
     <li>
@@ -96,6 +120,12 @@ function FilaMuro({ muro: m }) {
               <li key={v.id} className={styles.via}>
                 <strong><Grado grado={v.grado} modalidad={m.modalidad} /></strong>
                 {v.colorNombre && <span className={styles.presa}>{v.colorNombre.toLowerCase()}</span>}
+                {alApuntar && (
+                  <button type="button" className={styles.apuntar} onClick={() => alApuntar(m, v)}
+                    aria-label={`Apuntar ${v.colorNombre ? `${v.colorNombre.toLowerCase()} ` : ''}${v.grado} en tu cuadernillo`}>
+                    <Plus size={14} aria-hidden="true" /> Apuntar
+                  </button>
+                )}
               </li>
             ))}
           </ul>

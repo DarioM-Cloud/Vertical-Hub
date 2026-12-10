@@ -92,8 +92,8 @@ describe('usuarios and their logbook', () => {
   });
 
   describe('updating a profile', () => {
-    it('accepts profile fields', async () => {
-      await assertSucceeds(updateDoc(doc(db.climber, 'usuarios/climber'), { gradoMax: '7a', ubicacion: 'Burgos' }));
+    it('denies profile fields from the browser: guardarPerfil keeps the public copy in step', async () => {
+      await assertFails(updateDoc(doc(db.climber, 'usuarios/climber'), { gradoMax: '7a', ubicacion: 'Burgos' }));
     });
 
     for (const field of ['rol', 'adminRocoId', 'bloqueado']) {
@@ -122,24 +122,47 @@ describe('usuarios and their logbook', () => {
       await assertFails(getDoc(doc(db.visitor, 'usuarios/climber/ascensiones/a1')));
     });
 
-    it('lets the owner log a climb', async () => {
-      await assertSucceeds(addDoc(collection(db.climber, 'usuarios/climber/ascensiones'), ascent));
+    it('denies logging from the browser: the server action keeps the level in step', async () => {
+      await assertFails(addDoc(collection(db.climber, 'usuarios/climber/ascensiones'), ascent));
     });
 
     it('denies logging in someone else\'s book', async () => {
       await assertFails(addDoc(collection(db.otherClimber, 'usuarios/climber/ascensiones'), ascent));
     });
 
-    it('denies an unknown style', async () => {
-      await assertFails(addDoc(collection(db.climber, 'usuarios/climber/ascensiones'), { ...ascent, estilo: 'rapel' }));
+    it('denies editing or deleting a climb from the browser', async () => {
+      await assertFails(updateDoc(doc(db.climber, 'usuarios/climber/ascensiones/a1'), { grado: '8a' }));
+      await assertFails(deleteDoc(doc(db.climber, 'usuarios/climber/ascensiones/a1')));
+    });
+  });
+
+  describe('public profiles and follows: server only', () => {
+    beforeEach(async () => {
+      await seed(env, {
+        'perfiles/climber': { nombre: 'Escaladora', nombreBusqueda: 'escaladora', esPrivado: false, totalAscensiones: 1 },
+        'usuarios/climber/seguidores/other': { estado: 'aceptado', desde: past },
+        'usuarios/other/siguiendo/climber': { estado: 'aceptado', desde: past },
+      });
     });
 
-    it('denies an extra field', async () => {
-      await assertFails(addDoc(collection(db.climber, 'usuarios/climber/ascensiones'), { ...ascent, userId: 'climber' }));
+    it('denies reading a public profile from the browser, even the own one', async () => {
+      await assertFails(getDoc(doc(db.climber, 'perfiles/climber')));
+      await assertFails(getDoc(doc(db.otherClimber, 'perfiles/climber')));
+      await assertFails(getDoc(doc(db.visitor, 'perfiles/climber')));
     });
 
-    it('lets the owner delete a climb', async () => {
-      await assertSucceeds(deleteDoc(doc(db.climber, 'usuarios/climber/ascensiones/a1')));
+    it('denies writing a public profile, so nobody can fake a level', async () => {
+      await assertFails(setDoc(doc(db.climber, 'perfiles/climber'), { nombre: 'Escaladora', nivel: { deportiva: { grado: '9c' } } }));
+    });
+
+    it('denies reading the logbook of a climber one follows: the server decides that', async () => {
+      await assertFails(getDoc(doc(db.otherClimber, 'usuarios/climber/ascensiones/a1')));
+    });
+
+    it('denies reading or writing follows from the browser', async () => {
+      await assertFails(getDoc(doc(db.climber, 'usuarios/climber/seguidores/other')));
+      await assertFails(setDoc(doc(db.otherClimber, 'usuarios/climber/seguidores/other'), { estado: 'aceptado', desde: serverTimestamp() }));
+      await assertFails(setDoc(doc(db.otherClimber, 'usuarios/other/siguiendo/climber'), { estado: 'aceptado', desde: serverTimestamp() }));
     });
   });
 });

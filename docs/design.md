@@ -72,6 +72,9 @@ Firestore is a document database, so the model follows the screens' queries rath
 ```mermaid
 erDiagram
   usuarios ||--o{ ascensiones : "subcollection"
+  usuarios ||--|| perfiles : "public copy, same id"
+  usuarios ||--o{ seguidores : "subcollection"
+  usuarios ||--o{ siguiendo : "subcollection, mirror of seguidores"
   rocodromos ||--o{ sectores : "subcollection"
   rocodromos ||--o{ vias : "subcollection"
   rocodromos ||--o{ avisos : "subcollection"
@@ -85,7 +88,10 @@ erDiagram
 | Path | Key fields | Written by | Read by |
 |---|---|---|---|
 | `usuarios/{uid}` | `nombre`, `fotoPerfil`, `gradoMax`, `nivelEscalada`, `modalidadFavorita`, `rocodromoHabitual`, `ubicacion`, `creadoEn` | Owner (profile fields only); server (`rol`, `adminRocoId`, `bloqueado` mirrors) | Owner; superadmins |
-| `usuarios/{uid}/ascensiones/{id}` | `rocodromoId`, `viaId`, `viaNombre`, `grado`, `modalidad`, `estilo`, `intentos`, `fecha` | Owner | Owner |
+| `usuarios/{uid}` (update) | Profile fields | Server (`guardarPerfil`), which also writes `perfiles/{uid}` | |
+| `usuarios/{uid}/ascensiones/{id}` | `rocodromoId`, `rocodromoNombre`, `viaId`, `viaNombre`, `grado`, `modalidad`, `estilo`, `intentos`, `fecha`, `creadoEn` | Server (`lib/actions/escalador.js`), so the level never drifts | Owner; other climbers through the server when lib/conexiones.js allows it |
+| `perfiles/{uid}` | `nombre`, `nombreBusqueda`, `bio`, `ubicacion`, `rocodromoHabitual`, `modalidadFavorita`, `esPrivado`, `nivel` (`boulder`, `deportiva`), `totalAscensiones`, `actualizadoEn` | Server only | Server only (pages render it for signed-in climbers) |
+| `usuarios/{uid}/seguidores/{otro}` and `usuarios/{otro}/siguiendo/{uid}` | `estado` (`pendiente`, `aceptado`), `desde` | Server only, both sides in one batch | Server only |
 | `rocodromos/{id}` | `tipo` (`directorio`, `demo`), `nombre`, `slug`, `ciudad`, `provincia`, `direccion`, `lat`, `lng`, `web`, `modalidades`, `fuente`, `verificadoEn`; demo only: `servicios`, `horario`, `imagenUrl`, `aforoCapacidad`; `estado`, `actualizadoPor`, `actualizadoEn` | Server (CMS, migration) | Anyone when `estado == publicado`; staff always |
 | `rocodromos/{id}/sectores/{id}` | `nombre`, `zona`, `gradoPredominante`, `diasRenovacion`, `situacion` (`abierto`, `equipando`), `ultimaRenovacion`, `orden`, `estado` | Staff (CMS) | As the gym |
 | `rocodromos/{id}/vias/{id}` | `nombre`, `grado`, `colorNombre`, `colorHex`, `sectorId`, `fechaApertura`, `estado` | Staff (CMS) | As the gym |
@@ -98,6 +104,11 @@ erDiagram
 Design choices:
 
 - **No email in Firestore.** Firebase Auth already holds it, and nobody else needs it.
+- **A public copy of the profile.** A Firestore read returns the whole document, so what other climbers may see lives in `perfiles/{uid}` and the private and server fields stay in `usuarios/{uid}`. Hiding fields on read is not possible.
+- **The level is stored, not computed on every visit.** Each logbook change recomputes it (lib/nivel.js): the 10 hardest sends of the last 12 months, per modality, attempts with falls left out. One write per change instead of reading a whole logbook for every visitor.
+- **The level is recomputed after the write, not in the same transaction.** Two climbs saved by the same climber at the same moment could leave it one step behind until the next change. Accepted: it only affects the climber's own number and the next log repairs it.
+- **Turning a profile private keeps the followers already accepted**, as on Instagram: they were let in. New ones have to ask; the climber can remove anyone from the followers list.
+- **Follows as two mirrored documents.** `seguidores` answers "who follows me" and `siguiendo` "whom do I follow" without a collection-group query; both are written in one batch, so they cannot disagree.
 - **Two kinds of gym in one collection.** `tipo` separates real directory entries from demo gyms, so the map, the search and the rules treat them alike, while the zod schema rejects a directory gym that carries opening hours, services, an image or a capacity. The rule "no invented data on a real business" is in code, not only in a guideline.
 - **Resets are events, written at publish time.** `renovaciones` is an append-only history: without Cloud Functions it cannot be rebuilt later from the current state of the walls. It stores the gym and sector names as they were at that moment, because the Radar lists resets from every gym with one collection-group query and must not read each gym to show its name.
 - **Occupancy in day documents with hourly buckets.** One document per gym and day holds 24 small buckets, so an hourly update is one write and a 28-day history is 28 reads. `dentro` is a running total clamped between 0 and the capacity. A missed hour leaves an empty bucket, never a wrong one.
@@ -272,6 +283,9 @@ Decisions (owner, 2026-12-08):
 | Decision | Chosen | Alternative | Why |
 |---|---|---|---|
 | Scope | Gym hub: directory, resets, occupancy, logbook | Social network with chat | Chat and posts need moderation; structured gym content does not |
+| Climbers (10-12-2026) | Follow (as on Strava): immediate on public profiles, a request on private ones; you see level, progress and logbook, nothing else | Mutual friendship, or no connections | Following shows progress with nothing to moderate, since nobody writes to anybody; privacy by default keeps the logbook closed until the climber opens it |
+| Climber level | Average of the 10 hardest sends in 12 months, per modality | Average of every climb | Warm-ups would lower it, and logging less would raise it |
+| Climber pages | Server Components reading with the Admin SDK, access decided in lib/conexiones.js | Client listeners under rules | Rules cannot hide fields, and access between climbers is easier to test as a pure function |
 | Gyms | Real directory with facts only, plus labelled demo gyms | Fictional gyms only, or real gyms with invented data | A real map is useful; invented data about a real business is a legal and reputation risk |
 | Rendering | Next.js with a server on Vercel | Static export | `httpOnly` cookies, server-side role checks and device ingestion need a server |
 | Public pages | Server Components with cache and `revalidateTag` | Real-time listeners for every visitor | Reads stay bounded on the free plan; staff still see live data in the CMS |
@@ -306,3 +320,4 @@ Decisions (owner, 2026-12-08):
 8. Privacy: policy pages, cookie banner, data export and account deletion.
 9. Deployment on Vercel with the environment variables, the GitHub Actions secrets and the domain authorised in Firebase Auth.
 10. Case study on the portfolio site and an entry in the CV.
+11. Climbers (10-12-2026): logbook with level, editable public profile, follows and search (`/perfil`, `/escaladores`, `/escaladores/[uid]`, "Apuntar" on each route of a gym page). Tests: tests/nivel.test.js, tests/conexiones.test.js and, on the emulator, tests/rules/escaladores-servidor.test.js. Pending: a live check signed in, avatar upload (Vercel Blob, §3) and including follows in the data export and account deletion when those exist (§8).

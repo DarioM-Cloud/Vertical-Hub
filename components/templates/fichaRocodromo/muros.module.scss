@@ -234,3 +234,31 @@
     line-height: 1.6;
   }
 }
+
+// Log a route in the climber's logbook (components/templates/escalador/FormAscension.jsx).
+.apuntar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding: 2px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #1d4ed8;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover { background: #eff6ff; }
+  &:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+}
+
+.apuntarAviso {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: #475569;
+
+  a { color: #1d4ed8; font-weight: 600; }
+}
