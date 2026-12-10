@@ -1,6 +1,7 @@
 // Gives every gym a generic cover photo (lib/fotos-ilustrativas.js): downloads it from Wikimedia
 // Commons at 1600 px (gym page) and 640 px (cards and credits), stores both in Vercel Blob and
-// writes `foto` with its credit to Firestore.
+// writes `foto` with its credit to Firestore. Commons serves high-quality JPEGs, so both are
+// re-encoded with sharp (mozjpeg) before the upload: about a third of the bytes, no visible loss.
 // It uploads and writes only with --apply; without it, it prints what it would do.
 //
 //   node --env-file=.env.local scripts/fotos-ilustrativas.mjs           # dry run
@@ -19,6 +20,8 @@ const COMMONS = 'https://commons.wikimedia.org/w/api.php';
 const AGENTE = 'vertical-hub-photo-loader/1.0 (portfolio project)';
 const ANCHO = 1600;
 const ANCHO_PEQUENO = 640;
+// JPEG quality after re-encoding: the cover is seen large, the cards small.
+const CALIDAD = { grande: 80, pequena: 72 };
 const apply = process.argv.includes('--apply');
 
 function fail(message) {
@@ -112,18 +115,24 @@ if (!apply) {
 }
 
 let put;
+let sharp;
 try {
   ({ put } = await import('@vercel/blob'));
+  sharp = (await import('sharp')).default;
 } catch {
-  fail('the @vercel/blob package is not installed.');
+  fail('the @vercel/blob and sharp packages are needed: npm install.');
 }
 
-/** Downloads one JPEG from Commons and stores it in Blob under `ruta`; returns its public URL. */
-async function subir(gymId, descarga, ruta) {
+/**
+ * Downloads one JPEG from Commons, re-encodes it at `calidad` and stores it in Blob under `ruta`;
+ * returns its public URL. Metadata (EXIF, GPS) is dropped by the re-encode.
+ */
+async function subir(gymId, descarga, ruta, calidad) {
   const res = await pedir(descarga);
   const tipo = res.headers.get('content-type') ?? '';
   if (!tipo.startsWith('image/jpeg')) fail(`${gymId}: expected a JPEG, got "${tipo}".`);
-  const cuerpo = Buffer.from(await res.arrayBuffer());
+  const original = Buffer.from(await res.arrayBuffer());
+  const cuerpo = await sharp(original).rotate().jpeg({ quality: calidad, mozjpeg: true, progressive: true }).toBuffer();
   const subida = await put(ruta, cuerpo, {
     access: 'public',
     contentType: 'image/jpeg',
@@ -134,14 +143,14 @@ async function subir(gymId, descarga, ruta) {
     // (`vercel env pull` writes both), and those can point to another or a deleted store.
     token: process.env.BLOB_READ_WRITE_TOKEN,
   });
-  console.log(`uploaded ${ruta} (${Math.round(cuerpo.length / 1024)} KB)`);
+  console.log(`uploaded ${ruta} (${Math.round(original.length / 1024)} KB -> ${Math.round(cuerpo.length / 1024)} KB)`);
   return subida.url;
 }
 
 const batch = db.batch();
 for (const { gym, ruta, rutaPequena, descarga, descargaPequena, credito } of plan) {
-  const url = await subir(gym.id, descarga, ruta);
-  const urlPequena = await subir(gym.id, descargaPequena, rutaPequena);
+  const url = await subir(gym.id, descarga, ruta, CALIDAD.grande);
+  const urlPequena = await subir(gym.id, descargaPequena, rutaPequena, CALIDAD.pequena);
   const foto = fotoRocodromo.parse({ ...credito, url, urlPequena });
   batch.update(gym.ref, { foto, actualizadoEn: FieldValue.serverTimestamp() });
 }
