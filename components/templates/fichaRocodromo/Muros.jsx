@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, Plus } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Plus, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import FormAscension from '@/components/templates/escalador/FormAscension';
 import SelectorEscala from '@/components/_base/ui/selectorEscala';
@@ -31,6 +31,14 @@ export default function Muros({ muros, ejemplo = false, gym = null }) {
   const [filtro, setFiltro] = useState('todos');
   const { user } = useAuth();
   const [apuntando, setApuntando] = useState(null);
+  // Name of the route just logged: a short confirmation, since the dialog closes on success.
+  const [apuntada, setApuntada] = useState(null);
+
+  useEffect(() => {
+    if (!apuntada) return undefined;
+    const t = setTimeout(() => setApuntada(null), 6000);
+    return () => clearTimeout(t);
+  }, [apuntada]);
   // Logging needs a session and a gym to point at; without either the list stays read-only.
   const alApuntar = user && gym ? (muro, v) => setApuntando({
     rocodromoId: gym.id,
@@ -77,8 +85,21 @@ export default function Muros({ muros, ejemplo = false, gym = null }) {
       </ul>
 
       {alApuntar && (
-        <FormAscension abierto={apuntando !== null} via={apuntando} alCerrar={() => setApuntando(null)} />
+        <FormAscension abierto={apuntando !== null} via={apuntando} alCerrar={() => setApuntando(null)}
+          alGuardar={() => setApuntada(apuntando?.viaNombre ?? 'La vía')} />
       )}
+
+      <div className={styles.confirmacionZona} role="status" aria-live="polite">
+        {apuntada && (
+          <p className={styles.confirmacion}>
+            <CheckCircle2 size={18} aria-hidden="true" />
+            <span>{apuntada} apuntada en tu cuadernillo. <Link href="/perfil">Ver cuadernillo</Link></span>
+            <button type="button" onClick={() => setApuntada(null)} aria-label="Cerrar aviso">
+              <X size={16} aria-hidden="true" />
+            </button>
+          </p>
+        )}
+      </div>
 
       {/* Open walls with no routes yet add nothing to read: one folded line instead of a row each. */}
       {vacios.length > 0 && (

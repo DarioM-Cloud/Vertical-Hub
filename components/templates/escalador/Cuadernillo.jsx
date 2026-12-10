@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import Grado from '@/components/_base/ui/grado';
 import { borrarAscension } from '@/lib/actions/escalador';
@@ -22,15 +22,17 @@ export default function Cuadernillo({ ascensiones, editable = false, limite }) {
   const [filtro, setFiltro] = useState('todas');
   const [formulario, setFormulario] = useState(null); // null | { ascension }
   const [error, setError] = useState(null);
+  const [aBorrar, setABorrar] = useState(null); // the entry waiting for confirmation
   const [borrando, empezar] = useTransition();
 
   const visibles = ascensiones.filter((a) => filtro === 'todas' || a.modalidad === filtro);
 
-  const borrar = (a) => {
-    if (!window.confirm(`¿Borrar «${a.viaNombre}» del cuadernillo? Tu nivel se recalculará.`)) return;
+  const borrar = () => {
+    const a = aBorrar;
     setError(null);
     empezar(async () => {
       const r = await borrarAscension(a.id);
+      setABorrar(null);
       if (!r.ok) setError(textoError(r.error));
     });
   };
@@ -93,7 +95,7 @@ export default function Cuadernillo({ ascensiones, editable = false, limite }) {
                     aria-label={`Editar ${a.viaNombre}`}>
                     <Pencil size={16} aria-hidden="true" />
                   </button>
-                  <button type="button" className={styles.botonEnlace} onClick={() => borrar(a)} disabled={borrando}
+                  <button type="button" className={styles.botonEnlace} onClick={() => setABorrar(a)} disabled={borrando}
                     aria-label={`Borrar ${a.viaNombre}`}>
                     <Trash2 size={16} aria-hidden="true" />
                   </button>
@@ -108,6 +110,42 @@ export default function Cuadernillo({ ascensiones, editable = false, limite }) {
         <FormAscension abierto={formulario !== null} ascension={formulario?.ascension ?? null}
           alCerrar={() => setFormulario(null)} />
       )}
+      {editable && (
+        <ConfirmarBorrado ascension={aBorrar} borrando={borrando} alConfirmar={borrar}
+          alCerrar={() => { if (!borrando) setABorrar(null); }} />
+      )}
     </section>
+  );
+}
+
+/** Same native dialog as the forms, instead of the browser's confirm box. */
+function ConfirmarBorrado({ ascension, borrando, alConfirmar, alCerrar }) {
+  const dialogo = useRef(null);
+  const tituloId = useId();
+
+  useEffect(() => {
+    const el = dialogo.current;
+    if (!el) return;
+    if (ascension && !el.open) el.showModal();
+    else if (!ascension && el.open) el.close();
+  }, [ascension]);
+
+  return (
+    <dialog ref={dialogo} className={styles.dialogo} aria-labelledby={tituloId} onClose={alCerrar}>
+      <div className={styles.dialogoCuerpo}>
+        <h2 id={tituloId} className={styles.dialogoTitulo}>¿Borrar esta ascensión?</h2>
+        <p className={styles.nota}>
+          «{ascension?.viaNombre}» saldrá de tu cuadernillo y tu nivel se recalculará. No se puede deshacer.
+        </p>
+        <div className={styles.pie}>
+          <button type="button" className={styles.botonSecundario} onClick={alCerrar} disabled={borrando}>
+            Cancelar
+          </button>
+          <button type="button" className={styles.botonPeligro} onClick={alConfirmar} disabled={borrando}>
+            <Trash2 size={16} aria-hidden="true" /> {borrando ? 'Borrando…' : 'Borrar'}
+          </button>
+        </div>
+      </div>
+    </dialog>
   );
 }

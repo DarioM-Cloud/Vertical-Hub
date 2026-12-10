@@ -7,13 +7,15 @@ export default function Footer() {
       <div className={styles.container}>
         <div className={styles.info}>
           <h2 className={styles.logo}>VERTICAL<span>HUB</span></h2>
-          <p>La plataforma definitiva para la comunidad de escalada indoor.</p>
+          <p>Rocódromos de España con datos comprobados: vías, aforo, eventos y tu cuadernillo de ascensiones.</p>
         </div>
         
         <div className={styles.group}>
           <h3>Explorar</h3>
           <ul>
-            <li><Link href="/rocodromos">Radar de centros</Link></li>
+            <li><Link href="/rocodromos">Rocódromos</Link></li>
+            <li><Link href="/escaladores">Escaladores</Link></li>
+            <li><Link href="/perfil">Mi cuadernillo</Link></li>
           </ul>
         </div>
 

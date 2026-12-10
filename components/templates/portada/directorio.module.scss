@@ -162,11 +162,15 @@ $radius: 14px;
 
 .imagen {
   position: relative;
+  overflow: hidden;
   aspect-ratio: 16 / 9;
   background: #0f172a;
 }
 
+// Taken out of the flow so the photo's own proportions cannot stretch the box: every card keeps 16:9.
 .foto {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;

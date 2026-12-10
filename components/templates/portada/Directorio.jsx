@@ -26,8 +26,8 @@ function Tarjeta({ gym }) {
       <Link className={styles.tarjeta} href={`/rocodromos/${gym.id}`}>
         <div className={styles.imagen}>
           {gym.foto
-            // eslint-disable-next-line @next/next/no-img-element -- remote photos with credits, sized by CSS
-            ? <img className={styles.foto} src={gym.foto.url} alt="" loading="lazy" />
+            // eslint-disable-next-line @next/next/no-img-element -- images are unoptimised by design (next.config.mjs); cards get the 640 px copy
+            ? <img className={styles.foto} src={gym.foto.url} alt="" loading="lazy" decoding="async" />
             : <div className={styles.patron} aria-hidden="true" />}
           {gym.foto?.ilustrativa && <span className={styles.ilustrativa}>Foto ilustrativa</span>}
         </div>
@@ -50,6 +50,7 @@ export default function Directorio({ gimnasios }) {
   const [modalidad, setModalidad] = useState('');
   const [vista, setVista] = useState('lista');
 
+  const reales = gimnasios.filter((g) => g.tipo !== 'demo').length;
   const ciudades = useMemo(
     () => [...new Set(gimnasios.map((g) => g.ciudad))].sort((a, b) => a.localeCompare(b, 'es')),
     [gimnasios],
@@ -74,7 +75,9 @@ export default function Directorio({ gimnasios }) {
         <div>
           <h2 id="directorio-titulo" className={styles.titulo}>Rocódromos</h2>
           <p className={styles.nota} aria-live="polite">
-            {visibles.length} de {gimnasios.length}
+            {visibles.length === gimnasios.length
+              ? `${reales} reales y ${gimnasios.length - reales} de ejemplo`
+              : `${visibles.length} de ${gimnasios.length}`}
           </p>
         </div>
         <div className={styles.vistas} role="group" aria-label="Vista">

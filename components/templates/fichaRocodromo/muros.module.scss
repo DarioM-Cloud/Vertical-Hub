@@ -262,3 +262,53 @@
 
   a { color: #1d4ed8; font-weight: 600; }
 }
+
+// Confirmation after logging a route: fixed at the bottom so it shows wherever the list is scrolled.
+.confirmacionZona {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+}
+
+.confirmacion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 14px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+  animation: confirmacionEntra 200ms ease-out;
+
+  svg { flex-shrink: 0; color: #4ade80; }
+  a { color: #93c5fd; font-weight: 600; margin-left: 4px; }
+
+  button {
+    display: inline-flex;
+    padding: 4px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #cbd5e1;
+    cursor: pointer;
+
+    svg { color: inherit; }
+    &:hover, &:focus-visible { background: rgba(255, 255, 255, 0.12); color: #fff; }
+  }
+}
+
+@keyframes confirmacionEntra {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirmacion { animation: none; }
+}
