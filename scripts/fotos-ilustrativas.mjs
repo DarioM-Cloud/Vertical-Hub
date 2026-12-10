@@ -117,6 +117,9 @@ for (const { gym, ruta, descarga, credito } of plan) {
     addRandomSuffix: false,
     allowOverwrite: true,
     cacheControlMaxAge: 60 * 60 * 24 * 30,
+    // Explicit, because @vercel/blob prefers VERCEL_OIDC_TOKEN + BLOB_STORE_ID when they are set
+    // (`vercel env pull` writes both), and those can point to another or a deleted store.
+    token: process.env.BLOB_READ_WRITE_TOKEN,
   });
   const foto = fotoRocodromo.parse({ ...credito, url: subida.url });
   batch.update(gym.ref, { foto, actualizadoEn: FieldValue.serverTimestamp() });
