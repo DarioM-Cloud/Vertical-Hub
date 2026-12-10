@@ -1,5 +1,6 @@
 import { calendarioIcsVarios, eventoParaIcs } from '@/lib/eventos';
 import { leerEventosDelRocodromo } from '@/lib/server/evento';
+import { origenDelSitio } from '@/lib/sitio';
 
 // Calendar feed of one gym: every event, for Google Calendar, Outlook or a phone to subscribe to
 // (webcal://). Public like the events themselves, and cached so polling apps cost no reads.
@@ -11,11 +12,12 @@ export function generateStaticParams() {
   return [];
 }
 
-export async function GET(request, { params }) {
+// The request is not read: a cached (static) handler may not touch request.url.
+export async function GET(_request, { params }) {
   const { id } = await params;
   const datos = await leerEventosDelRocodromo(id);
   if (!datos) return new Response('Not found', { status: 404 });
-  const origen = new URL(request.url).origin;
+  const origen = origenDelSitio();
   const ics = calendarioIcsVarios({
     nombre: `${datos.gym.nombre} · Vertical Hub`,
     eventos: datos.eventos.map((e) => eventoParaIcs(e, datos.gym, origen)),
