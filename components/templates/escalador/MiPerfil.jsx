@@ -11,6 +11,7 @@ import Cabecera from './Cabecera';
 import Cuadernillo from './Cuadernillo';
 import Evolucion from './Evolucion';
 import MiCalendario from './MiCalendario';
+import TuCuenta from './TuCuenta';
 import FormPerfil from './FormPerfil';
 import ListaEscaladores from './ListaEscaladores';
 import Nivel from './Nivel';
@@ -56,6 +57,7 @@ export default function MiPerfil({ uid, perfil, ascensiones, evolucion, seguidor
       <Evolucion meses={evolucion} />
       <Cuadernillo ascensiones={ascensiones} editable limite={LIMITE_CUADERNILLO} />
       {calendario && <MiCalendario {...calendario} />}
+      <TuCuenta />
 
       <FormPerfil abierto={editando} alCerrar={() => setEditando(false)} perfil={perfil} />
     </main>

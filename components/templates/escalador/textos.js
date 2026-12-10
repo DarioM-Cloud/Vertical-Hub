@@ -19,6 +19,9 @@ export const ERRORES = {
   not_found: 'No se ha encontrado. Puede que ya no esté publicado.',
   no_profile: 'Tu perfil no está creado todavía. Cierra sesión y vuelve a entrar.',
   limit: 'Has llegado al máximo de eventos guardados. Quita alguno pasado de tu calendario.',
+  recent_sign_in_required: 'Por seguridad, vuelve a iniciar sesión y borra la cuenta en los 5 minutos siguientes.',
+  staff_account: 'Tu cuenta gestiona un rocódromo o la web. Pide antes que te quiten ese rol.',
+  server: 'No se ha podido completar. Inténtalo de nuevo en un momento.',
 };
 
 export function textoError(codigo) {

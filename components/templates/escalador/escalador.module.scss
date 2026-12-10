@@ -269,6 +269,11 @@ $acentoFondo: #eff6ff;
   font-size: 14px;
 }
 
+.errorAccion {
+  @extend .acciones;
+  margin: 10px 0 0;
+}
+
 .exito {
   @extend .error;
   background: #f0fdf4;

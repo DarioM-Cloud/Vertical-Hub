@@ -213,7 +213,7 @@ A review of every view (2026-12-08) found broken pages, duplicated code and acce
 | `/rocodromos` | Everyone | Fixed: the page loads its own data; search and filters by city and modality |
 | `/rocodromos/[slug]` | Everyone | Server Component; `notFound()` for unknown gyms, `generateMetadata`; directory or demo layout (concept §6.2) |
 | `/perfil` | Signed in | Own profile and logbook: one component instead of four near-identical views |
-| `/ajustes` | Signed in | New: cookie choice, download my data, delete my account |
+| `/ajustes` | Signed in | New: cookie choice, download my data, delete my account. Not built yet: download and delete live in "Tu cuenta" on `/perfil` (§8) |
 | `/login`, `/registro`, `/recuperar-password` | Signed out | Accessible forms, loading state, no double submit, accept terms on sign-up |
 | `/admin`, `/admin/rocodromo` | Claims only | §6 |
 | `/privacidad`, `/cookies`, `/aviso-legal` | Everyone | §8 |
@@ -262,7 +262,12 @@ Pages and features:
 - `/cookies`: the table above and how to change the choice at any time (a link in the footer reopens the banner).
 - `/aviso-legal`: who runs the site, the terms of use, where the gym directory data comes from and how a gym asks to be corrected or removed.
 - Registration asks for explicit acceptance of the terms and the privacy policy, and stores the version and date accepted.
-- In the profile: **download my data** (JSON) and **delete my account**, which removes the Auth user, the profile, the logbook and the uploaded files in Vercel Blob.
+- In the profile ("Tu cuenta" on `/perfil`, 10-12-2026): **download my data** and **delete my account** (lib/server/cuenta.js, lib/actions/cuenta.js).
+  - Download: `GET /perfil/exportar`, one JSON file with the Auth account, both profiles, the whole logbook, follows with names, saved events and the date of the calendar link. Never the link's hash. `private, no-store`.
+  - Delete: needs the word BORRAR and a sign-in from the last 5 minutes. It revokes the sessions, deletes the follow mirrors in other accounts, the calendar hash, `perfiles/{uid}` and `usuarios/{uid}` with every subcollection (`recursiveDelete`), and only then the Auth user, so a failure half-way can be retried by signing in again (`/perfil` shows "Tu cuenta" even when the profile is gone). Requests that passed their session check before the revocation can still write, so the Firestore part runs a second time after the Auth user is deleted, and `seguir` writes nothing when the target's public profile no longer exists. It lands on `/cuenta-borrada`.
+  - Staff and superadmin accounts cannot delete themselves: a gym, or the site, would be left without anyone to run it.
+  - Kept on legitimate interest: `auditoria` entries with the uid as `actorUid` (staff) or `objetivoUid` (a role change or block by a superadmin), and `publicadaPor` on resets. The export includes the entries about the climber's own account, without who made them.
+  - When avatar upload exists (Vercel Blob, §3), deletion must remove the file too.
 - Occupancy data is aggregate counts per hour with no link to any person.
 
 These texts are templates written by a developer, not legal advice. They are reviewed before going live.
@@ -295,6 +300,7 @@ Decisions (owner, 2026-12-08):
 | Climber level | Average of the 10 hardest sends in 12 months, per modality | Average of every climb | Warm-ups would lower it, and logging less would raise it |
 | Climber pages | Server Components reading with the Admin SDK, access decided in lib/conexiones.js | Client listeners under rules | Rules cannot hide fields, and access between climbers is easier to test as a pure function |
 | Calendars | .ics feeds (RFC 5545) per gym and per climber, subscribed with webcal:// | Google Calendar API sync | No OAuth, works with every calendar app, and the server stays the only writer |
+| Account deletion (10-12-2026) | Immediate, self-service, Firestore before Auth, recent sign-in required | A request by email, or a grace period | The privacy page promises it; immediate is simplest to explain and to test; the order keeps a failed deletion retryable |
 | Gyms | Real directory with facts only, plus labelled demo gyms | Fictional gyms only, or real gyms with invented data | A real map is useful; invented data about a real business is a legal and reputation risk |
 | Rendering | Next.js with a server on Vercel | Static export | `httpOnly` cookies, server-side role checks and device ingestion need a server |
 | Public pages | Server Components with cache and `revalidateTag` | Real-time listeners for every visitor | Reads stay bounded on the free plan; staff still see live data in the CMS |
@@ -326,8 +332,8 @@ Decisions (owner, 2026-12-08):
 5. Estimated occupancy: ingestion endpoint, simulator, daily summary. Radar and gym page as Server Components.
 6. Content management: server actions, the reset flow, drafts and audit log.
 7. Views: shared building blocks, the route map, accessibility and copy (§7).
-8. Privacy: policy pages, cookie banner, data export and account deletion.
+8. Privacy: policy pages, cookie banner, data export and account deletion. Data export and account deletion done (10-12-2026), tests on the emulator in tests/rules/cuenta-servidor.test.js; Firebase Auth is mocked there, so deleting the Auth user is pending a live check. Still pending in this step: `/cookies`, `/aviso-legal` and accepting the terms on sign-up.
 9. Deployment on Vercel with the environment variables, the GitHub Actions secrets and the domain authorised in Firebase Auth.
 10. Case study on the portfolio site and an entry in the CV.
-11. Climbers (10-12-2026): logbook with level, editable public profile, follows and search (`/perfil`, `/escaladores`, `/escaladores/[uid]`, "Apuntar" on each route of a gym page). Tests: tests/nivel.test.js, tests/conexiones.test.js and, on the emulator, tests/rules/escaladores-servidor.test.js. Pending: a live check signed in, avatar upload (Vercel Blob, §3) and including follows in the data export and account deletion when those exist (§8).
-12. Calendars (10-12-2026): month view and a subscribable feed on each gym page (`/feeds/rocodromos/[id]/eventos.ics`), "Guardar en mi calendario" on each event, "Mi calendario" on `/perfil` with a private feed link (`/feeds/mi-calendario/[token]/eventos.ics`). Feeds live under `/feeds/`: an `.ics` route inside `rocodromos/[id]` made `next dev` answer 404 for the sibling event pages. Tests: tests/eventos.test.js and, on the emulator, tests/rules/calendario-servidor.test.js. Pending: a live check signed in, and including saved events and the feed link in the data export and account deletion (§8).
+11. Climbers (10-12-2026): logbook with level, editable public profile, follows and search (`/perfil`, `/escaladores`, `/escaladores/[uid]`, "Apuntar" on each route of a gym page). Tests: tests/nivel.test.js, tests/conexiones.test.js and, on the emulator, tests/rules/escaladores-servidor.test.js. Pending: a live check signed in and avatar upload (Vercel Blob, §3). Follows are in the data export and the account deletion (§8).
+12. Calendars (10-12-2026): month view and a subscribable feed on each gym page (`/feeds/rocodromos/[id]/eventos.ics`), "Guardar en mi calendario" on each event, "Mi calendario" on `/perfil` with a private feed link (`/feeds/mi-calendario/[token]/eventos.ics`). Feeds live under `/feeds/`: an `.ics` route inside `rocodromos/[id]` made `next dev` answer 404 for the sibling event pages. Tests: tests/eventos.test.js and, on the emulator, tests/rules/calendario-servidor.test.js. Pending: a live check signed in. Saved events and the feed link are in the data export and the account deletion (§8).

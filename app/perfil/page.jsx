@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { adminDb } from '@/lib/firebase-admin';
 import { enZona } from '@/lib/aforo';
 import MiPerfil from '@/components/templates/escalador/MiPerfil';
+import TuCuenta from '@/components/templates/escalador/TuCuenta';
 import { requireSession } from '@/lib/session';
 import { leerEnlace, leerEventosGuardados } from '@/lib/server/calendario';
 import { leerMiPerfil } from '@/lib/server/escaladores';
@@ -28,7 +29,8 @@ export default async function PerfilPage({ searchParams }) {
     return (
       <main style={{ maxWidth: 640, margin: '0 auto', padding: '48px 20px' }}>
         <h1>Tu perfil no está creado</h1>
-        <p>El registro no terminó de guardarlo. Cierra sesión y vuelve a registrarte, o escríbenos desde la página de privacidad.</p>
+        <p>El registro no terminó de guardarlo, o se empezó a borrar tu cuenta y no terminó. Cierra sesión y vuelve a registrarte, o escríbenos desde la página de privacidad.</p>
+        <TuCuenta />
       </main>
     );
   }

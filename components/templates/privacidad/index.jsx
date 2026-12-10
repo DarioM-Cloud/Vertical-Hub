@@ -92,7 +92,13 @@ export default function Privacidad() {
 
       <section className={styles.bloque}>
         <h2>Cuánto tiempo</h2>
-        <p>Mientras tengas la cuenta. Si pides borrarla, se eliminan la cuenta, el perfil, el cuadernillo, el calendario con su enlace privado y los seguimientos en los dos sentidos.</p>
+        <p>Mientras tengas la cuenta. Si la borras, se eliminan en el momento la cuenta, el perfil, el cuadernillo, el calendario con su enlace privado y los seguimientos en los dos sentidos.</p>
+        <p>
+          El registro de cambios guarda tu identificador interno si gestionas un rocódromo o la web (junto a lo que
+          publicaste o borraste) o si un administrador cambió tu rol o bloqueó tu cuenta, para saber quién hizo cada
+          cambio (interés legítimo, art. 6.1.f RGPD). Se conserva al borrar la cuenta, pero ese identificador ya no
+          lleva a tu nombre, tu correo ni ningún otro dato de tu perfil.
+        </p>
       </section>
 
       <section className={styles.bloque}>
@@ -106,8 +112,9 @@ export default function Privacidad() {
       <section className={styles.bloque}>
         <h2>Tus derechos</h2>
         <p>
-          Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad de tus datos por el
-          contacto de arriba. Si crees que no se han atendido bien, puedes reclamar ante la{' '}
+          Desde <Link href="/perfil#tu-cuenta">tu perfil</Link>, en «Tu cuenta», puedes descargar todos tus datos en un
+          archivo y borrar tu cuenta tú mismo. También puedes pedir acceso, rectificación, supresión, oposición,
+          limitación y portabilidad por el contacto de arriba. Si crees que no se han atendido bien, puedes reclamar ante la{' '}
           <a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">Agencia Española de Protección de Datos</a>.
         </p>
       </section>
