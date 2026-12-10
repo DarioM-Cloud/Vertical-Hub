@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Menu, X, User } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { Menu, X, User, Users } from 'lucide-react';
 import Button from '@/components/_base/ui/button';
 import Container from '@/components/_base/layout/container';
 import { useAuth } from '@/hooks/useAuth';
@@ -10,6 +11,9 @@ import styles from './navbar.module.scss';
 
 export default function Navbar() {
   const { user, loading } = useAuth();
+  const pathname = usePathname();
+  // Shown to everyone, signed in or not: a visitor learns the feature exists and logs in to use it.
+  const enEscaladores = pathname === '/escaladores' || pathname?.startsWith('/escaladores/');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const toggleMobileMenu = () => {
@@ -31,6 +35,12 @@ export default function Navbar() {
           </Link>
 
           <div className={styles.actions}>
+            <div className={styles.desktopLinks}>
+              <Link href="/escaladores" className={`${styles.navLink} ${enEscaladores ? styles.active : ''}`}
+                aria-current={enEscaladores ? 'page' : undefined}>
+                Escaladores
+              </Link>
+            </div>
             <div className={styles.desktopAuth}>
               {!loading && (
                 user ? (
@@ -59,6 +69,14 @@ export default function Navbar() {
       </nav>
 
       <div className={`${styles.mobileMenu} ${isMobileMenuOpen ? styles.mobileMenuOpen : ''}`}>
+        <div className={styles.mobileLinks}>
+          <Link href="/escaladores" className={styles.mobileNavLink} onClick={closeMobileMenu}
+            aria-current={enEscaladores ? 'page' : undefined}>
+            <Users size={20} aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: 10 }} />
+            Escaladores
+          </Link>
+        </div>
+        <div className={styles.mobileAuthDivider} />
         <div className={styles.mobileAuth}>
           {!loading && (
             user ? (
