@@ -1,4 +1,4 @@
-import { calendarioIcs, diaDelEvento } from '@/lib/eventos';
+import { calendarioIcs, eventoParaIcs } from '@/lib/eventos';
 import { leerEvento } from '@/lib/server/evento';
 
 // "Add to calendar": the event as an .ics file that Outlook, Google Calendar and phones open.
@@ -10,17 +10,7 @@ export async function GET(request, { params }) {
   if (!datos) return new Response('Not found', { status: 404 });
   const { evento, gym } = datos;
 
-  const pagina = new URL(`/rocodromos/${id}/eventos/${eventoId}`, request.url).toString();
-  const ics = calendarioIcs({
-    uid: `${id}-${eventoId}@vertical-hub`,
-    titulo: evento.titulo,
-    descripcion: `${evento.ejemplo ? 'Evento de ejemplo. ' : ''}${evento.mensaje}\n\n${pagina}`,
-    lugar: [gym.nombre, gym.direccion, gym.ciudad].filter(Boolean).join(', '),
-    dia: diaDelEvento(evento.fechaEvento),
-    horaInicio: evento.horaInicio,
-    horaFin: evento.horaFin,
-    url: pagina,
-  });
+  const ics = calendarioIcs(eventoParaIcs(evento, gym, new URL(request.url).origin));
 
   return new Response(ics, {
     headers: {

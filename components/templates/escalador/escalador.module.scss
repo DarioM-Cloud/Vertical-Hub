@@ -531,3 +531,59 @@ $acentoFondo: #eff6ff;
 .apuntar {
   margin-left: auto;
 }
+
+// ---------- My calendar ----------
+
+.enlaceCalendario {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid $borde;
+
+  .nota { margin-bottom: 10px; }
+}
+
+.subtitulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.enlaceNuevo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  background: #fffbeb;
+}
+
+.aviso {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #92400e;
+}
+
+.enlaceFila {
+  display: flex;
+  gap: 8px;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid $borde;
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+    font-size: 13px;
+    color: inherit;
+  }
+
+  @include mobile { flex-direction: column; }
+}

@@ -18,37 +18,6 @@ $radius: 14px;
   color: $ink;
 }
 
-.migas ol {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  margin: 0 0 12px;
-  padding: 0;
-  list-style: none;
-  font-size: 14px;
-  color: $muted;
-
-  li {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  li:last-child {
-    display: block;
-    max-width: 40ch;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  a {
-    color: inherit;
-    @include focus-ring;
-  }
-}
-
 .cabecera {
   padding: 28px 28px 24px;
   border-radius: $radius;
@@ -252,6 +221,9 @@ $radius: 14px;
   color: #166534;
   text-align: center;
 }
+
+.estado a { color: #1d4ed8; font-weight: 600; }
+.estadoError { color: #b91c1c; }
 
 .otros {
   margin-top: 40px;

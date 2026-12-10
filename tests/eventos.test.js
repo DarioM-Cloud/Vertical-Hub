@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { calendarioIcs, diaDelEvento, horarioTexto, madridAUtc, plazasOcupadas, precioTexto } from '../lib/eventos.js';
+import {
+  calendarioIcs, calendarioIcsVarios, diaDelEvento, eventoParaIcs, horarioTexto, madridAUtc, moverMes, plazasOcupadas,
+  precioTexto, semanasDelMes,
+} from '../lib/eventos.js';
 import { GIMNASIOS_CON_EVENTOS, eventosDeEjemplo } from '../lib/eventos-ejemplo.js';
 import { aviso } from '../lib/schemas/index.js';
 
@@ -76,6 +79,56 @@ describe('calendarioIcs', () => {
     expect(ics).toContain('DTSTART;VALUE=DATE:20261231');
     expect(ics).toContain('DTEND;VALUE=DATE:20270101');
     for (const linea of ics.split('\r\n')) expect(new TextEncoder().encode(linea).length).toBeLessThanOrEqual(75);
+  });
+});
+
+describe('calendarioIcsVarios', () => {
+  const base = { titulo: 'Liga', descripcion: '', lugar: 'Demo', dia: '2026-12-18', horaInicio: '19:00', horaFin: '21:00' };
+
+  it('puts several events in one named calendar', () => {
+    const ics = calendarioIcsVarios({ nombre: 'Demo Norte · Vertical Hub', eventos: [{ ...base, uid: 'a' }, { ...base, uid: 'b' }] });
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(2);
+    expect(ics.match(/BEGIN:VCALENDAR/g)).toHaveLength(1);
+    expect(ics).toContain('X-WR-CALNAME:Demo Norte · Vertical Hub\r\n');
+    expect(ics).toContain('REFRESH-INTERVAL;VALUE=DURATION:PT6H\r\n');
+    expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
+  });
+
+  it('is still a valid calendar with no events, and the single-event file has no name', () => {
+    const vacio = calendarioIcsVarios({ nombre: 'X', eventos: [] });
+    expect(vacio).toContain('BEGIN:VCALENDAR');
+    expect(vacio).not.toContain('BEGIN:VEVENT');
+    expect(calendarioIcs({ ...base, uid: 'a' })).not.toContain('X-WR-CALNAME');
+  });
+
+  it('maps a public event with its gym and a link back', () => {
+    const evento = { id: 'e1', gymId: 'demo-norte', titulo: 'Liga', mensaje: 'Trae pies de gato', ejemplo: true,
+      fechaEvento: '2026-12-18T12:00:00.000Z', horaInicio: '19:00', horaFin: null };
+    const datos = eventoParaIcs(evento, { nombre: 'Demo Norte', direccion: null, ciudad: 'Valladolid' }, 'https://vh.example');
+    expect(datos).toMatchObject({
+      uid: 'demo-norte-e1@vertical-hub', dia: '2026-12-18', lugar: 'Demo Norte, Valladolid',
+      url: 'https://vh.example/rocodromos/demo-norte/eventos/e1',
+    });
+    expect(datos.descripcion.startsWith('Evento de ejemplo. Trae pies de gato')).toBe(true);
+  });
+});
+
+describe('month grid', () => {
+  it('starts weeks on Monday and pads the month with nulls', () => {
+    const semanas = semanasDelMes(2026, 12); // 1 Dec 2026 is a Tuesday
+    expect(semanas[0]).toEqual([null, '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06']);
+    expect(semanas.at(-1)).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', null, null, null]);
+    expect(semanas.flat().filter(Boolean)).toHaveLength(31);
+  });
+
+  it('handles a leap February and a month starting on Monday', () => {
+    expect(semanasDelMes(2028, 2).flat().filter(Boolean)).toHaveLength(29);
+    expect(semanasDelMes(2027, 2)[0][0]).toBe('2027-02-01');
+  });
+
+  it('moves across years', () => {
+    expect(moverMes({ anio: 2026, mes: 12 }, 1)).toEqual({ anio: 2027, mes: 1 });
+    expect(moverMes({ anio: 2027, mes: 1 }, -1)).toEqual({ anio: 2026, mes: 12 });
   });
 });
 

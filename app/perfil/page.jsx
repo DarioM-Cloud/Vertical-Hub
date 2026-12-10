@@ -1,6 +1,9 @@
 import { redirect } from 'next/navigation';
+import { adminDb } from '@/lib/firebase-admin';
+import { enZona } from '@/lib/aforo';
 import MiPerfil from '@/components/templates/escalador/MiPerfil';
 import { requireSession } from '@/lib/session';
+import { leerEnlace, leerEventosGuardados } from '@/lib/server/calendario';
 import { leerMiPerfil } from '@/lib/server/escaladores';
 
 // Own profile, rendered on the server for the signed-in climber (docs/design.md §7.1).
@@ -14,7 +17,12 @@ export default async function PerfilPage({ searchParams }) {
   if (typeof id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(id)) redirect(`/escaladores/${id}`);
 
   const session = await requireSession(undefined, '/perfil');
-  const datos = await leerMiPerfil(session.uid);
+  const ahora = new Date();
+  const [datos, guardados, enlace] = await Promise.all([
+    leerMiPerfil(session.uid),
+    leerEventosGuardados(adminDb(), session.uid, ahora),
+    leerEnlace(adminDb(), session.uid),
+  ]);
   // A session without a profile document: the sign-up did not finish writing it.
   if (!datos) {
     return (
@@ -24,5 +32,6 @@ export default async function PerfilPage({ searchParams }) {
       </main>
     );
   }
-  return <MiPerfil uid={session.uid} {...datos} />;
+  const calendario = { ...guardados, hoy: enZona(ahora).dia, enlace };
+  return <MiPerfil uid={session.uid} {...datos} calendario={calendario} />;
 }

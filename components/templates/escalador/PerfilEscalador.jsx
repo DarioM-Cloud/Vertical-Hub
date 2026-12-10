@@ -1,4 +1,5 @@
 import { Lock } from 'lucide-react';
+import Migas, { ESCALADORES, INICIO } from '@/components/_base/ui/migas';
 import BotonSeguir from './BotonSeguir';
 import Cabecera from './Cabecera';
 import Cuadernillo from './Cuadernillo';
@@ -11,6 +12,7 @@ import styles from './escalador.module.scss';
 export default function PerfilEscalador({ lectorUid, perfil, relacion, puedeVer, seguidores, siguiendo, ascensiones, evolucion }) {
   return (
     <main className={styles.pagina}>
+      <Migas items={[INICIO, ESCALADORES, { texto: perfil.nombre }]} />
       <Cabecera perfil={perfil} seguidores={seguidores} siguiendo={siguiendo}>
         <BotonSeguir lectorUid={lectorUid} perfil={perfil} relacion={relacion} />
       </Cabecera>

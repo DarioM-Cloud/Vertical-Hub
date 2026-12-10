@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { Clock, ExternalLink, Info, MapPin, Navigation, RefreshCw, TriangleAlert, Users } from 'lucide-react';
 import GymMap from '@/components/_base/ui/map';
+import Migas, { INICIO, ROCODROMOS } from '@/components/_base/ui/migas';
 import { fechaLarga, haceDias } from '@/lib/formato';
 import TarjetaEvento from '@/components/_base/cards/tarjetaEvento';
 import TarjetaVia from '@/components/_base/cards/tarjetaVia';
 import Carrusel from '@/components/_base/ui/carrusel';
 import { Aparecer, BarraAnimada, Contador } from '@/components/_base/ui/efectos';
+import EventosVista from './EventosVista';
 import Muros from './Muros';
 import styles from './ficha.module.scss';
 
@@ -29,6 +31,7 @@ function Portada({ gym }) {
         <img
           className={styles.portadaFoto}
           src={foto.url}
+          fetchPriority="high"
           alt={foto.ilustrativa ? `Foto ilustrativa de un rocódromo; no es ${gym.nombre}` : `${gym.nombre}`}
         />
       ) : (
@@ -37,7 +40,7 @@ function Portada({ gym }) {
       <div className={styles.portadaVelo} aria-hidden="true" />
 
       <div className={styles.portadaContenido}>
-        <p className={styles.migas}><Link href="/">Rocódromos</Link> / {gym.ciudad}</p>
+        <Migas sobreFoto className={styles.migas} items={[INICIO, ROCODROMOS, { texto: gym.nombre }]} />
         <h1 className={styles.titulo}>{gym.nombre}</h1>
         <p className={styles.lugar}>
           {gym.direccion ?? gym.ciudad}
@@ -134,17 +137,19 @@ function Ahora({ ahora }) {
   );
 }
 
-function Eventos({ eventos }) {
+function Eventos({ eventos, hoy, gymId }) {
   return (
     <section className={`${styles.seccion} ${styles.tarjeta}`} aria-labelledby="eventos-titulo">
       <h2 id="eventos-titulo" className={styles.seccionTitulo}>Próximos eventos <span className={styles.rotuloEjemplo}>Ejemplo</span></h2>
-      {eventos.length === 0 ? (
-        <p className={`${styles.vacio} ${styles.contenido}`}>No hay eventos anunciados.</p>
-      ) : (
-        <ul className={`${styles.eventos} ${styles.contenido}`}>
-          {eventos.map((e, i) => <li key={e.id}><Aparecer indice={i}><TarjetaEvento evento={e} /></Aparecer></li>)}
-        </ul>
-      )}
+      <EventosVista eventos={eventos} hoy={hoy} gymId={gymId}>
+        {eventos.length === 0 ? (
+          <p className={`${styles.vacio} ${styles.contenido}`}>No hay eventos anunciados.</p>
+        ) : (
+          <ul className={`${styles.eventos} ${styles.contenido}`}>
+            {eventos.map((e, i) => <li key={e.id}><Aparecer indice={i}><TarjetaEvento evento={e} /></Aparecer></li>)}
+          </ul>
+        )}
+      </EventosVista>
     </section>
   );
 }
@@ -223,7 +228,7 @@ function FichaDirectorio({ gym }) {
   );
 }
 
-export default function FichaRocodromo({ gym, ahora, repetidas = [], muros = [], eventos = [], anuncios = [] }) {
+export default function FichaRocodromo({ gym, ahora, hoy, repetidas = [], muros = [], eventos = [], anuncios = [] }) {
   if (gym.tipo !== 'demo') return <FichaDirectorio gym={gym} />;
 
   return (
@@ -259,7 +264,7 @@ export default function FichaRocodromo({ gym, ahora, repetidas = [], muros = [],
 
       <div className={styles.cuerpo}>
         <div className={styles.areaMuros}><Muros muros={muros} ejemplo gym={{ id: gym.id, nombre: gym.nombre }} /></div>
-        <div className={styles.areaEventos}><Eventos eventos={eventos} /></div>
+        <div className={styles.areaEventos}><Eventos eventos={eventos} hoy={hoy} gymId={gym.id} /></div>
         <div className={styles.areaInfo}><InfoPractica gym={gym} /></div>
       </div>
     </div>

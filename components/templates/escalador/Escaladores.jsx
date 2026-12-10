@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Search } from 'lucide-react';
+import Migas, { INICIO } from '@/components/_base/ui/migas';
 import ListaEscaladores from './ListaEscaladores';
 import styles from './escalador.module.scss';
 
@@ -13,6 +14,7 @@ const PESTANAS = [
 export default function Escaladores({ lectorUid, ver, q, resultados, siguiendo, seguidores }) {
   return (
     <main className={styles.pagina}>
+      <Migas items={[INICIO, { texto: 'Escaladores' }]} />
       <section className={styles.tarjeta}>
         <h1 className={styles.nombre}>Escaladores</h1>
         <p className={styles.nota}>

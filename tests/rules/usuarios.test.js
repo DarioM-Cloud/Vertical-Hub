@@ -165,4 +165,27 @@ describe('usuarios and their logbook', () => {
       await assertFails(setDoc(doc(db.otherClimber, 'usuarios/other/siguiendo/climber'), { estado: 'aceptado', desde: serverTimestamp() }));
     });
   });
+
+  describe('personal calendar: server only', () => {
+    beforeEach(async () => {
+      await seed(env, {
+        'usuarios/climber/eventosGuardados/demo-norte__e1': { gymId: 'demo-norte', eventoId: 'e1', guardadoEn: past },
+        'usuarios/climber/privado/calendario': { hash: 'abc', creadoEn: past },
+        'calendariosPrivados/abc': { uid: 'climber', creadoEn: past },
+      });
+    });
+
+    it('denies the owner reading or writing saved events from the browser', async () => {
+      await assertFails(getDoc(doc(db.climber, 'usuarios/climber/eventosGuardados/demo-norte__e1')));
+      await assertFails(setDoc(doc(db.climber, 'usuarios/climber/eventosGuardados/demo-norte__e2'), { gymId: 'demo-norte', eventoId: 'e2' }));
+      await assertFails(getDoc(doc(db.otherClimber, 'usuarios/climber/eventosGuardados/demo-norte__e1')));
+    });
+
+    it('denies anyone reading the feed link hash or the link lookup', async () => {
+      await assertFails(getDoc(doc(db.climber, 'usuarios/climber/privado/calendario')));
+      await assertFails(getDoc(doc(db.climber, 'calendariosPrivados/abc')));
+      await assertFails(getDoc(doc(db.visitor, 'calendariosPrivados/abc')));
+      await assertFails(setDoc(doc(db.otherClimber, 'calendariosPrivados/xyz'), { uid: 'climber' }));
+    });
+  });
 });

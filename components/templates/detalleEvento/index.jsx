@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import { CalendarPlus, ChevronRight, Navigation } from 'lucide-react';
+import { CalendarPlus, Navigation } from 'lucide-react';
 import TarjetaEvento, { plazasTexto } from '@/components/_base/cards/tarjetaEvento';
 import GymMap from '@/components/_base/ui/map';
+import Migas, { INICIO, ROCODROMOS } from '@/components/_base/ui/migas';
 import { Aparecer } from '@/components/_base/ui/efectos';
 import { CATEGORIAS, NIVELES, horarioTexto, precioTexto } from '@/lib/eventos';
 import { diaSemanaMayuscula, fechaLarga } from '@/lib/formato';
 import Compartir from './Compartir';
+import GuardarEvento from './GuardarEvento';
 import styles from './detalleEvento.module.scss';
 
 // Event page. Server component: everything comes ready from lib/server/evento.js; only the share
@@ -58,13 +60,7 @@ export default function DetalleEvento({ evento, gym, otros = [] }) {
 
   return (
     <div className={styles.pagina}>
-      <nav aria-label="Migas de pan" className={styles.migas}>
-        <ol>
-          <li><Link href="/">Inicio</Link><ChevronRight size={14} aria-hidden="true" /></li>
-          <li><Link href={`/rocodromos/${gym.id}`}>{gym.nombre}</Link><ChevronRight size={14} aria-hidden="true" /></li>
-          <li aria-current="page">{evento.titulo}</li>
-        </ol>
-      </nav>
+      <Migas items={[INICIO, ROCODROMOS, { texto: gym.nombre, href: `/rocodromos/${gym.id}` }, { texto: evento.titulo }]} />
 
       <header className={`${styles.cabecera} ${styles[categoria]}`}>
         <p className={styles.etiquetas}>
@@ -113,6 +109,7 @@ export default function DetalleEvento({ evento, gym, otros = [] }) {
                 <CalendarPlus size={17} aria-hidden="true" /> Añadir al calendario
               </a>
             )}
+            {!evento.pasado && <GuardarEvento gymId={gym.id} eventoId={evento.id} />}
             <a className={styles.botonSecundario} href={comoLlegar} target="_blank" rel="noopener noreferrer">
               <Navigation size={17} aria-hidden="true" /> Cómo llegar
             </a>

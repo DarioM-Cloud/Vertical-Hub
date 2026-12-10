@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Migas, { INICIO } from '@/components/_base/ui/migas';
 import styles from './creditos.module.scss';
 
 function Enlace({ href, children }) {
@@ -9,6 +10,7 @@ function Enlace({ href, children }) {
 export default function Creditos({ creditos }) {
   return (
     <div className={styles.pagina}>
+      <Migas items={[INICIO, { texto: 'Créditos de las fotos' }]} />
       <h1 className={styles.titulo}>Créditos de las fotos</h1>
       <p className={styles.intro}>
         Las fotos de los rocódromos son <strong>ilustrativas</strong>: imágenes con licencia libre de{' '}

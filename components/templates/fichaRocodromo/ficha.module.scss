@@ -70,19 +70,12 @@ $radius: 14px;
   width: 100%;
   padding: 28px;
 
-  @include mobile { padding: 20px; }
+  // Room for the photo credit, which sits on the top edge: on a phone it would cover the back link.
+  @include mobile { padding: 64px 20px 20px; }
 }
 
 .migas {
   margin: 0 0 8px;
-  font-size: 14px;
-  color: #e2e8f0;
-
-  a {
-    color: #ffffff;
-    text-underline-offset: 3px;
-    @include focus-ring;
-  }
 }
 
 .titulo {
@@ -466,4 +459,36 @@ $radius: 14px;
   overflow: hidden;
   border-radius: $radius;
   border: 1px solid $line;
+}
+
+// List or month view of the events, and the subscribe links under them.
+.vistasEventos {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #f8fafc;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #475569;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &[aria-pressed='true'] { background: #0f172a; color: #fff; }
+    &:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+  }
+}
+
+.suscribirEventos {
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
 }

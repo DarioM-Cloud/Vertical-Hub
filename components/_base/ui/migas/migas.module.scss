@@ -1,0 +1,79 @@
+.migas {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: #475569;
+
+  a {
+    color: inherit;
+    text-underline-offset: 3px;
+
+    &:hover { color: #0f172a; }
+    &:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
+  }
+}
+
+.ruta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  // The current page can be a long event title: one line, cut with an ellipsis.
+  li:last-child span {
+    display: block;
+    max-width: 40ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #0f172a;
+    font-weight: 600;
+  }
+
+  @include mobile { display: none; }
+}
+
+.volver {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px; // a comfortable touch target
+  margin-left: -6px;
+  padding-right: 8px;
+  font-weight: 600;
+  text-decoration: none;
+
+  @include mobile { display: inline-flex; }
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+// On the gym page's cover photo.
+.sobreFoto {
+  color: #e2e8f0;
+
+  a {
+    color: #ffffff;
+
+    &:hover { color: #ffffff; text-decoration: underline; }
+    &:focus-visible { outline-color: #ffffff; }
+  }
+
+  .ruta li:last-child span { color: #ffffff; }
+}

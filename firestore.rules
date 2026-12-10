@@ -130,6 +130,20 @@ service cloud.firestore {
       match /siguiendo/{otroId} {
         allow read, write: if false;
       }
+
+      // Saved events and the hash of the calendar feed link (lib/server/calendario.js): private,
+      // so only the server reads them, for /perfil and for the feed.
+      match /eventosGuardados/{guardadoId} {
+        allow read, write: if false;
+      }
+      match /privado/{docId} {
+        allow read, write: if false;
+      }
+    }
+
+    // Calendar feed links, by the SHA-256 of their token: looked up by the server only.
+    match /calendariosPrivados/{hash} {
+      allow read, write: if false;
     }
 
     // Public profile: what other climbers may see, written by the server from `usuarios/{uid}`

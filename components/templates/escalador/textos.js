@@ -18,6 +18,7 @@ export const ERRORES = {
   bad_grade: 'Ese grado no existe en la escala de esa modalidad.',
   not_found: 'No se ha encontrado. Puede que ya no esté publicado.',
   no_profile: 'Tu perfil no está creado todavía. Cierra sesión y vuelve a entrar.',
+  limit: 'Has llegado al máximo de eventos guardados. Quita alguno pasado de tu calendario.',
 };
 
 export function textoError(codigo) {
